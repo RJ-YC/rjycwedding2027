@@ -1,0 +1,2479 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>RJ + YC 好世宸雙｜婚宴賓客互動服務中心</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: 思源宋體 & 思源黑體 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- SheetJS (Excel .xlsx / .csv 匯入匯出) -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <!-- JSZip (一鍵打包賓客照片 ZIP) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <!-- Canvas Confetti 慶祝彩帶 -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: '#FDFBF7',
+                        ivory: '#FFFFFF',
+                        gold: '#C8A97E',
+                        goldDark: '#A6865A',
+                        rose: '#D8A7A7',
+                        roseDark: '#B87D7D',
+                        roseLight: '#F8EFEF',
+                        sage: '#8DA399',
+                        sageDark: '#6C8479',
+                        sageLight: '#EEF3F0',
+                        charcoal: '#333333',
+                        muted: '#666666'
+                    },
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                        serif: ['"Noto Serif TC"', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            background-color: #FDFBF7;
+            color: #333333;
+            font-family: 'Noto Sans TC', sans-serif;
+            font-size: 18px;
+            -webkit-tap-highlight-color: transparent;
+            padding-bottom: 48px;
+        }
+        .soft-pattern {
+            background-image: radial-gradient(#C8A97E 0.8px, transparent 0.8px), radial-gradient(#D8A7A7 0.8px, #FDFBF7 0.8px);
+            background-size: 36px 36px;
+            background-position: 0 0, 18px 18px;
+        }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slotSpin {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        .slot-active {
+            animation: slotSpin 0.2s infinite;
+        }
+        #bpanel-lottery:fullscreen {
+            background-color: #FDFBF7;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow-y: auto;
+        }
+        @media print {
+            body * { visibility: hidden; }
+            #printable-memory-book, #printable-memory-book * { visibility: visible; }
+            #printable-memory-book {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                padding: 16px !important;
+            }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="soft-pattern min-h-screen leading-relaxed selection:bg-roseLight">
+
+    <!-- 頂部常駐列 -->
+    <header class="sticky top-0 z-30 bg-ivory/95 backdrop-blur-md border-b border-gold/40 px-4 py-3 shadow-sm">
+        <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
+            <a href="#top-hero" class="flex items-center gap-2.5 text-left min-w-0">
+                <div class="w-11 h-11 rounded-full bg-roseLight border-2 border-rose flex items-center justify-center text-roseDark font-serif font-bold text-xl shrink-0">
+                    囍
+                </div>
+                <div class="truncate">
+                    <h1 class="font-serif font-bold text-xl text-charcoal tracking-wide truncate">RJ + YC 好世宸雙</h1>
+                    <p id="header-session-label" class="text-sm font-bold text-goldDark truncate">0304 喜宴場</p>
+                </div>
+            </a>
+
+            <button id="header-ticket-pill" onclick="openTicketModal()" class="hidden px-3.5 py-2 rounded-full bg-gradient-to-r from-gold to-goldDark text-white font-bold text-sm sm:text-base shadow-md flex items-center gap-1.5 shrink-0 animate-bounce">
+                <i data-lucide="ticket" class="w-4 h-4"></i>
+                <span id="header-ticket-text">我的抽獎券：#001</span>
+            </button>
+
+            <a href="#top-hero" class="px-3 py-2 rounded-xl bg-cream border border-gold/50 text-charcoal font-bold text-sm flex items-center gap-1 shrink-0">
+                <i data-lucide="arrow-up" class="w-4 h-4 text-goldDark"></i>
+                <span>回頂部</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- 全域柔和提示 Toast -->
+    <div id="toast-box" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 w-[92%] max-w-md">
+        <div class="bg-charcoal text-white px-5 py-3.5 rounded-2xl shadow-xl flex items-center justify-center gap-2.5 text-base font-bold border border-gold/40">
+            <i data-lucide="sparkles" class="w-5 h-5 text-gold shrink-0"></i>
+            <span id="toast-msg">提示訊息</span>
+        </div>
+    </div>
+
+    <!-- 賓客端主內容區 -->
+    <main id="guest-app-container" class="max-w-xl mx-auto px-4 pt-5 pb-12 space-y-8">
+
+        <!-- 頂部迎賓區 -->
+        <section id="top-hero" class="scroll-mt-24 space-y-5">
+            <div class="relative rounded-3xl shadow-md border border-gold/40 text-center overflow-hidden bg-ivory">
+                <img id="hero-deco-bg-img" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover object-center pointer-events-none">
+                <div id="hero-deco-overlay" class="hidden absolute inset-0 bg-gradient-to-b from-cream/85 via-ivory/80 to-cream/90 backdrop-blur-[1px] pointer-events-none"></div>
+
+                <div class="relative z-10 p-7 sm:p-8 space-y-2.5">
+                    <div class="inline-block px-4 py-1 rounded-full bg-roseLight/95 text-roseDark font-bold text-base border border-rose/40 shadow-sm" id="home-session-badge">
+                        第一場｜0304 喜宴場
+                    </div>
+                    <!-- 連續點擊此主標題 5 下彈出密碼框 -->
+                    <h2 id="secret-title-trigger" onclick="handleSecretTitleTap()" class="font-serif text-3xl sm:text-4xl font-bold text-charcoal tracking-wide pt-1 select-none cursor-pointer">
+                        RJ <span class="text-roseDark">&amp;</span> YC 好世宸雙
+                    </h2>
+                    <p class="text-lg text-charcoal/80 font-medium">點選下方大按鈕快速前往，或直接往下滑動瀏覽：</p>
+                </div>
+            </div>
+
+            <div id="hero-quick-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <a href="#sec-seating" class="p-5 rounded-3xl bg-rose text-white shadow-lg hover:opacity-95 active:scale-[0.98] transition-all flex flex-col items-center justify-center text-center gap-2 border-2 border-roseDark/20 min-h-[132px]">
+                    <div class="w-12 h-12 rounded-2xl bg-white/25 flex items-center justify-center">
+                        <i data-lucide="armchair" class="w-7 h-7 text-white"></i>
+                    </div>
+                    <div class="font-serif text-xl sm:text-2xl font-bold leading-snug">查我的座位</div>
+                    <div class="text-xs sm:text-sm opacity-95">桌號＆帶位招待</div>
+                </a>
+
+                <a href="#sec-info" class="p-5 rounded-3xl bg-sage text-white shadow-lg hover:opacity-95 active:scale-[0.98] transition-all flex flex-col items-center justify-center text-center gap-2 border-2 border-sageDark/20 min-h-[132px]">
+                    <div class="w-12 h-12 rounded-2xl bg-white/25 flex items-center justify-center">
+                        <i data-lucide="map-pin" class="w-7 h-7 text-white"></i>
+                    </div>
+                    <div class="font-serif text-xl sm:text-2xl font-bold leading-snug">看時間與地圖</div>
+                    <div class="text-xs sm:text-sm opacity-95">開席時間＆導航</div>
+                </a>
+
+                <a id="hero-btn-lottery" href="#sec-wishes" class="hidden p-5 rounded-3xl bg-gold text-white shadow-lg hover:opacity-95 active:scale-[0.98] transition-all flex flex-col items-center justify-center text-center gap-2 border-2 border-goldDark/20 min-h-[132px]">
+                    <div class="w-12 h-12 rounded-2xl bg-white/25 flex items-center justify-center">
+                        <i data-lucide="camera" class="w-7 h-7 text-white"></i>
+                    </div>
+                    <div class="font-serif text-xl sm:text-2xl font-bold leading-snug">傳照片抽大獎</div>
+                    <div class="text-xs sm:text-sm opacity-95">送祝福領抽獎券</div>
+                </a>
+
+                <a href="#sec-invitation" class="p-5 rounded-3xl bg-ivory text-charcoal shadow-md hover:bg-roseLight/30 active:scale-[0.98] transition-all flex flex-col items-center justify-center text-center gap-2 border-2 border-gold/70 min-h-[132px]">
+                    <div class="w-12 h-12 rounded-2xl bg-roseLight flex items-center justify-center">
+                        <i data-lucide="heart" class="w-7 h-7 text-roseDark fill-roseDark/20"></i>
+                    </div>
+                    <div class="font-serif text-xl sm:text-2xl font-bold leading-snug">看電子喜帖</div>
+                    <div class="text-xs sm:text-sm text-muted">誠摯邀請函</div>
+                </a>
+            </div>
+        </section>
+
+        <!-- 區塊一：座位查詢與帶位招待 -->
+        <section id="sec-seating" class="scroll-mt-24 bg-ivory rounded-3xl p-6 shadow-md border border-gold/40 space-y-5">
+            <div>
+                <span class="inline-block px-3 py-1 rounded-full bg-roseLight text-roseDark text-sm font-bold mb-1" id="seating-session-label">0304 喜宴場・座位查詢</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal">查詢我的座位與帶位招待</h2>
+                <p class="text-base text-muted mt-1">不會打字沒關係！可直接點下方「姓氏按鈕」快速尋找</p>
+            </div>
+
+            <div class="space-y-2">
+                <p class="text-sm font-bold text-goldDark">👇 點擊您的姓氏快速篩選：</p>
+                <div id="surname-quick-bar" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="relative">
+                <input type="text" id="seat-search-input" oninput="handleSeatSearch()" placeholder="或在此輸入您的姓名..."
+                       class="w-full pl-12 pr-12 py-4 rounded-2xl bg-cream border-2 border-gold/60 focus:border-roseDark focus:outline-none text-xl font-bold text-charcoal placeholder:font-normal placeholder:text-muted/60">
+                <i data-lucide="search" class="w-6 h-6 text-goldDark absolute left-4 top-1/2 -translate-y-1/2"></i>
+                <button onclick="clearSeatSearch()" id="seat-clear-btn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-muted hover:text-charcoal">
+                    <i data-lucide="x-circle" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <div id="seat-results-area" class="space-y-4"></div>
+
+            <!-- 宴會廳桌位相對位置圖 -->
+            <div class="pt-4 border-t border-gold/30 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-bold text-lg text-charcoal">宴會廳桌位示意圖</h3>
+                    <span class="text-xs px-2.5 py-1 rounded-full bg-roseLight text-roseDark font-bold">查到座位後自動亮起</span>
+                </div>
+                <div class="bg-cream rounded-2xl p-4 border border-gold/40">
+                    <div class="w-4/5 mx-auto py-2.5 bg-gold text-white text-center rounded-xl font-serif font-bold text-lg shadow-sm mb-4">
+                        ✨ 幸福主舞台 ✨
+                    </div>
+                    <div class="grid grid-cols-3 gap-2.5 text-center">
+                        <div class="space-y-2.5">
+                            <div id="map-node-1" class="hall-node p-2.5 rounded-xl bg-ivory border-2 border-gold/40 text-sm font-bold transition-all">
+                                <div class="text-goldDark text-xs">第 1 桌</div>
+                                <div>女方主親</div>
+                            </div>
+                            <div id="map-node-3" class="hall-node p-2.5 rounded-xl bg-ivory border-2 border-gold/40 text-sm font-bold transition-all">
+                                <div class="text-goldDark text-xs">第 3 桌</div>
+                                <div>好世成雙</div>
+                            </div>
+                            <div id="map-node-5" class="hall-node p-2.5 rounded-xl bg-ivory border-2 border-gold/40 text-sm font-bold transition-all">
+                                <div class="text-goldDark text-xs">第 5 桌</div>
+                                <div>花好月圓</div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col items-center justify-between">
+                            <div id="map-node-MAIN" class="hall-node w-full p-3 rounded-full bg-roseLight border-2 border-rose text-sm font-bold shadow-sm transition-all">
+                                <div class="text-roseDark text-xs">VIP</div>
+                                <div>新人主桌</div>
+                            </div>
+                            <div class="flex-1 w-4 bg-rose/25 my-2 rounded-full flex items-center justify-center">
+                                <span class="text-[11px] text-roseDark font-bold [writing-mode:vertical-lr] tracking-widest">幸福紅毯</span>
+                            </div>
+                            <div class="text-xs text-charcoal font-bold bg-ivory px-2.5 py-1 rounded-lg border border-gold/50">
+                                宴會廳入口
+                            </div>
+                        </div>
+
+                        <div class="space-y-2.5">
+                            <div id="map-node-2" class="hall-node p-2.5 rounded-xl bg-ivory border-2 border-gold/40 text-sm font-bold transition-all">
+                                <div class="text-goldDark text-xs">第 2 桌</div>
+                                <div>男方主親</div>
+                            </div>
+                            <div id="map-node-4" class="hall-node p-2.5 rounded-xl bg-ivory border-2 border-gold/40 text-sm font-bold transition-all">
+                                <div class="text-goldDark text-xs">第 4 桌</div>
+                                <div>浪漫滿屋</div>
+                            </div>
+                            <div id="map-node-6" class="hall-node p-2.5 rounded-xl bg-ivory border-2 border-gold/40 text-sm font-bold transition-all">
+                                <div class="text-goldDark text-xs">第 6 桌</div>
+                                <div>永浴愛河</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 中段拍立得情境插畫 -->
+        <section id="mid-polaroid-deco" class="bg-ivory rounded-3xl p-4 sm:p-5 shadow-md border border-gold/40">
+            <div class="bg-cream rounded-2xl p-3.5 border border-gold/30 space-y-3 text-center">
+                <div id="mid-polaroid-slot" class="rounded-xl overflow-hidden aspect-[16/10] bg-gradient-to-br from-[#F8EFEF] via-[#FDFBF7] to-[#EEF3F0] flex items-center justify-center"></div>
+                <p id="mid-polaroid-caption" class="font-serif text-lg sm:text-xl font-bold text-charcoal tracking-wide pt-0.5">
+                    「從相識到相守，感謝生命中最美好的相遇。」
+                </p>
+            </div>
+        </section>
+
+        <!-- 區塊二：婚宴時間與交通導航 -->
+        <section id="sec-info" class="scroll-mt-24 bg-ivory rounded-3xl p-6 shadow-md border border-gold/40 space-y-6">
+            <div>
+                <span class="inline-block px-3 py-1 rounded-full bg-sageLight text-sageDark text-sm font-bold mb-1" id="info-session-badge">0304 喜宴場・時間與交通</span>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal">婚宴時間與交通導航</h2>
+            </div>
+
+            <div class="space-y-3">
+                <h3 class="font-bold text-xl text-goldDark flex items-center gap-2">
+                    <i data-lucide="clock" class="w-5 h-5"></i>
+                    <span>當日婚宴流程時間</span>
+                </h3>
+                <div id="info-schedule-list" class="bg-cream rounded-2xl p-4 border border-gold/40 space-y-3"></div>
+            </div>
+
+            <div class="space-y-3 pt-2 border-t border-gold/30">
+                <h3 class="font-bold text-xl text-goldDark flex items-center gap-2">
+                    <i data-lucide="building-2" class="w-5 h-5"></i>
+                    <span>宴客會館地點</span>
+                </h3>
+                <div id="info-venue-card" class="bg-sageLight/60 rounded-2xl p-5 border border-sage/40 space-y-4"></div>
+            </div>
+        </section>
+
+        <!-- 區塊三：上傳婚禮照片與祝福抽獎（預設隱藏，後台開啟後顯示） -->
+        <section id="sec-wishes" class="hidden scroll-mt-24 space-y-6">
+            <div class="bg-ivory rounded-3xl p-6 shadow-md border border-gold/40 space-y-5">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-gold/20 text-goldDark text-sm font-bold mb-1">舞台大螢幕互動抽獎</span>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal">上傳美照＆祝福・領抽獎券</h2>
+                    <p class="text-base text-muted mt-1">送出後立即獲得專屬「金色抽獎券編號」，婚禮遊戲時間將於舞台大螢幕抽出幸運得主！</p>
+                </div>
+
+                <div id="wishes-my-ticket-card" class="hidden bg-gradient-to-r from-roseLight via-cream to-roseLight rounded-2xl p-4 border-2 border-gold flex items-center justify-between gap-3">
+                    <div>
+                        <p class="text-xs font-bold text-goldDark">🎟️ 您已領取本場次抽獎券</p>
+                        <p class="font-serif text-2xl font-bold text-charcoal" id="wishes-card-ticket-no">NO. 001</p>
+                    </div>
+                    <button onclick="openTicketModal()" class="px-4 py-2.5 rounded-xl bg-gold text-white font-bold text-base shadow-sm shrink-0">
+                        放大票券截圖
+                    </button>
+                </div>
+
+                <form id="wish-upload-form" onsubmit="submitGuestWish(event)" class="space-y-5">
+                    <div>
+                        <label class="block text-lg font-bold text-charcoal mb-1.5">1. 您的姓名（中獎核對用）*</label>
+                        <input type="text" id="wish-guest-name" required placeholder="請輸入您的真實姓名"
+                               class="w-full px-4 py-3.5 rounded-2xl bg-cream border-2 border-gold/50 focus:border-goldDark focus:outline-none text-lg">
+                    </div>
+
+                    <div>
+                        <label class="block text-lg font-bold text-charcoal mb-1.5">2. 選擇現場照片（選填，上大螢幕超吸睛！）</label>
+                        <label for="wish-file-input" class="flex flex-col items-center justify-center w-full p-5 border-2 border-dashed border-gold rounded-2xl bg-cream hover:bg-roseLight/30 cursor-pointer transition-all text-center">
+                            <i data-lucide="camera" class="w-10 h-10 text-goldDark mb-1.5"></i>
+                            <span class="text-lg font-bold text-charcoal">點此拍照或從相簿選照片</span>
+                            <span class="text-sm text-muted mt-0.5">自動極速壓縮，宴會廳訊號微弱也能秒傳</span>
+                            <input type="file" id="wish-file-input" accept="image/*" onchange="handleWishPhotoSelect(event)" class="hidden">
+                        </label>
+
+                        <div id="wish-photo-preview-box" class="hidden mt-3 relative rounded-2xl overflow-hidden border-2 border-gold/60">
+                            <img id="wish-photo-preview" src="" alt="照片預覽" class="w-full max-h-64 object-cover">
+                            <button type="button" onclick="clearWishPhoto()" class="absolute top-2.5 right-2.5 bg-charcoal/85 text-white px-3.5 py-1.5 rounded-full text-sm font-bold flex items-center gap-1">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i> 更換照片
+                            </button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-lg font-bold text-charcoal mb-1.5">3. 給新人的祝福（可點下方現成祝福語）*</label>
+                        <div class="flex flex-wrap gap-2 mb-2.5">
+                            <button type="button" onclick="appendPresetBlessing('祝 RJ & YC 百年好合、永浴愛河！')" class="px-3.5 py-2 rounded-full bg-roseLight border border-rose/50 text-charcoal text-base font-bold hover:bg-rose hover:text-white transition-all">
+                                + 百年好合、永浴愛河！
+                            </button>
+                            <button type="button" onclick="appendPresetBlessing('恭喜好世宸雙！早生貴子、幸福美滿！')" class="px-3.5 py-2 rounded-full bg-roseLight border border-rose/50 text-charcoal text-base font-bold hover:bg-rose hover:text-white transition-all">
+                                + 早生貴子、幸福美滿！
+                            </button>
+                            <button type="button" onclick="appendPresetBlessing('新婚快樂！甜甜蜜蜜一輩子！')" class="px-3.5 py-2 rounded-full bg-roseLight border border-rose/50 text-charcoal text-base font-bold hover:bg-rose hover:text-white transition-all">
+                                + 甜甜蜜蜜一輩子！
+                            </button>
+                        </div>
+                        <textarea id="wish-guest-msg" rows="3" required placeholder="點上方按鈕自動填入，或輸入您的祝福..."
+                                  class="w-full px-4 py-3.5 rounded-2xl bg-cream border-2 border-gold/50 focus:border-goldDark focus:outline-none text-lg"></textarea>
+                    </div>
+
+                    <button type="submit" id="wish-submit-button" class="w-full py-4 rounded-2xl bg-gold text-white font-serif font-bold text-xl shadow-lg hover:bg-goldDark active:scale-[0.99] transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="ticket" class="w-6 h-6"></i>
+                        <span>送出祝福並領取幸運抽獎券</span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="space-y-4">
+                <div class="flex items-center justify-between px-1">
+                    <h3 class="font-serif text-2xl font-bold text-charcoal">現場親友祝福牆</h3>
+                    <span id="wall-total-badge" class="text-sm font-bold bg-sageLight text-charcoal px-3.5 py-1 rounded-full border border-sage/40">共 0 則</span>
+                </div>
+                <div id="wishes-feed-list" class="space-y-4"></div>
+            </div>
+        </section>
+
+        <!-- 區塊四：電子喜帖 -->
+        <section id="sec-invitation" class="scroll-mt-24 bg-ivory rounded-3xl p-6 sm:p-8 shadow-md border border-gold/40 text-center space-y-5 relative overflow-hidden">
+            <span class="inline-block px-3 py-1 rounded-full bg-roseLight text-roseDark text-sm font-bold">電子喜帖邀請函</span>
+            <p class="text-goldDark font-serif tracking-[0.25em] text-sm font-bold">WEDDING INVITATION</p>
+            <h2 class="font-serif text-3xl sm:text-4xl font-bold text-charcoal">
+                RJ <span class="text-roseDark font-normal">&amp;</span> YC
+            </h2>
+            <div class="inline-block bg-roseLight text-charcoal px-5 py-1.5 rounded-full text-lg font-serif font-bold border border-rose/40">
+                好世宸雙・幸福啟程
+            </div>
+
+            <div class="max-w-xs mx-auto pt-1">
+                <div id="invitation-arch-slot" class="rounded-t-full rounded-b-3xl overflow-hidden border-4 border-gold/60 bg-cream aspect-[3/4] shadow-md flex items-center justify-center"></div>
+            </div>
+
+            <div class="bg-cream rounded-2xl p-5 text-left border border-gold/40 space-y-3">
+                <div class="flex items-center gap-2 text-roseDark font-bold text-xl">
+                    <i data-lucide="heart" class="w-5 h-5 fill-roseDark"></i>
+                    <span id="inv-session-heading">誠摯邀請您蒞臨 0304 喜宴場</span>
+                </div>
+                <p id="inv-session-desc" class="text-charcoal text-lg leading-relaxed">
+                    從相識到相守，感謝生命中每一次溫柔的相遇。誠摯邀請最珍貴的您蒞臨見證，與我們一同分享這份幸福與喜悅！
+                </p>
+            </div>
+        </section>
+
+        <footer class="pt-4 pb-6 text-center">
+            <p class="text-xs text-muted/80 font-serif tracking-wider">RJ + YC 好世宸雙・誠摯敬邀</p>
+        </footer>
+    </main>
+
+    <!-- 全螢幕復古金色「實體幸運抽獎券」彈窗 -->
+    <div id="ticket-modal" class="hidden fixed inset-0 z-50 bg-charcoal/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-gradient-to-b from-[#FFFDF8] to-[#F7EEDB] rounded-3xl p-6 sm:p-8 w-full max-w-sm border-4 border-gold shadow-2xl text-center space-y-5 relative animate-[fadeSlideUp_0.25s_ease-out]">
+            <div class="inline-block px-4 py-1 rounded-full bg-gold text-white text-sm font-bold tracking-widest">
+                LUCKY DRAW TICKET
+            </div>
+            <div class="space-y-1">
+                <h3 class="font-serif text-2xl font-bold text-charcoal">RJ + YC 好世宸雙</h3>
+                <p class="text-base font-bold text-roseDark" id="modal-ticket-session">0304 喜宴場・專屬幸運抽獎券</p>
+            </div>
+            <div class="bg-ivory rounded-2xl py-6 px-4 border-2 border-dashed border-goldDark shadow-inner space-y-1">
+                <p class="text-sm font-bold text-muted">您的專屬抽獎券編號</p>
+                <div class="font-serif text-5xl sm:text-6xl font-black text-charcoal tracking-wider" id="modal-ticket-number">
+                    NO. 001
+                </div>
+                <p class="text-lg font-bold text-goldDark pt-1" id="modal-ticket-name">貴賓姓名</p>
+            </div>
+            <div class="bg-roseLight/70 rounded-xl p-3 border border-rose/40 text-sm font-bold text-charcoal">
+                📸 請截圖保存，二進大螢幕開獎！
+            </div>
+            <button onclick="closeTicketModal()" class="w-full py-4 rounded-2xl bg-charcoal text-white font-bold text-lg shadow-md">
+                太棒了！關閉視窗
+            </button>
+        </div>
+    </div>
+
+    <!-- 工作人員密碼驗證彈窗 -->
+    <div id="staff-pwd-modal" class="hidden fixed inset-0 z-50 bg-charcoal/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-ivory rounded-3xl p-6 w-full max-w-sm border-2 border-gold shadow-2xl space-y-5">
+            <div class="text-center space-y-1.5">
+                <div class="w-14 h-14 rounded-full bg-roseLight text-roseDark mx-auto flex items-center justify-center">
+                    <i data-lucide="lock" class="w-7 h-7"></i>
+                </div>
+                <h3 class="font-serif text-2xl font-bold text-charcoal">工作人員專屬驗證</h3>
+                <p class="text-base text-muted">請輸入管理密碼進入後台</p>
+            </div>
+            <form onsubmit="handleStaffLogin(event)" class="space-y-4">
+                <input type="password" id="staff-pwd-field" inputmode="numeric" maxlength="4" placeholder="••••" required
+                       class="w-full px-4 py-4 rounded-2xl bg-cream border-2 border-gold focus:border-charcoal focus:outline-none text-center text-3xl tracking-[0.4em] font-black text-charcoal">
+                <div class="grid grid-cols-2 gap-3">
+                    <button type="button" onclick="closeStaffPasswordModal()" class="py-3.5 rounded-2xl bg-cream border border-gold/50 text-charcoal font-bold text-base">
+                        取消
+                    </button>
+                    <button type="submit" class="py-3.5 rounded-2xl bg-gold text-white font-bold text-base shadow-md">
+                        確認進入
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 工作人員管理後台主介面 -->
+    <div id="staff-backend-screen" class="hidden fixed inset-0 z-40 bg-cream overflow-y-auto pb-16">
+        <div class="sticky top-0 z-30 bg-charcoal text-white px-4 py-3 shadow-md">
+            <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                    <span id="staff-session-pill" class="px-3 py-1 rounded-lg bg-rose text-white text-sm font-bold">0304 喜宴場</span>
+                    <h2 class="font-serif font-bold text-lg sm:text-xl">工作人員管理後台</h2>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <div id="backend-sync-indicator" class="px-3 py-1 rounded-full bg-white/15 text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>雲端連線初始化中...</span>
+                    </div>
+                    <button onclick="closeStaffBackend()" class="px-3.5 py-1.5 rounded-xl bg-ivory text-charcoal font-bold text-sm hover:bg-roseLight flex items-center gap-1">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span>離開後台</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="max-w-3xl mx-auto px-4 pt-5 space-y-5">
+            <div class="bg-ivory rounded-2xl p-4 border border-gold/40 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-base font-bold text-muted">目前操作人員：</span>
+                    <input type="text" id="operator-name-input" value="招待A" onchange="saveOperatorName()"
+                           class="w-32 px-3 py-1.5 rounded-xl bg-cream border border-gold/60 text-base font-bold text-charcoal">
+                </div>
+                <span class="text-xs text-muted">已內建多台手機即時連線核銷與離線自動暫存補傳</span>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-ivory p-2 rounded-2xl border border-gold/40 shadow-sm">
+                <button onclick="switchBackendTab('cakes')" id="btab-cakes" class="py-3 px-2 rounded-xl font-bold text-base bg-gold text-white shadow-sm flex items-center justify-center gap-1.5">
+                    <i data-lucide="users" class="w-5 h-5"></i>
+                    <span id="btab-cakes-label">1. 賓客座位速查</span>
+                </button>
+                <button onclick="switchBackendTab('excel')" id="btab-excel" class="py-3 px-2 rounded-xl font-bold text-base text-muted hover:text-charcoal flex items-center justify-center gap-1.5">
+                    <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                    <span>2. 名冊與打包</span>
+                </button>
+                <button onclick="switchBackendTab('lottery')" id="btab-lottery" class="py-3 px-2 rounded-xl font-bold text-base text-muted hover:text-charcoal flex items-center justify-center gap-1.5">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    <span>3. 大螢幕抽獎</span>
+                </button>
+                <button onclick="switchBackendTab('settings')" id="btab-settings" class="py-3 px-2 rounded-xl font-bold text-base text-muted hover:text-charcoal flex items-center justify-center gap-1.5">
+                    <i data-lucide="sliders" class="w-5 h-5"></i>
+                    <span>4. 婚紗與設定</span>
+                </button>
+            </div>
+
+            <!-- 後台分頁 1：賓客與喜餅管理 -->
+            <div id="bpanel-cakes" class="space-y-4">
+                <div id="cake-stats-dashboard" class="grid grid-cols-3 gap-3">
+                    <div class="bg-ivory rounded-2xl p-4 border border-gold/40 text-center shadow-sm">
+                        <p class="text-xs sm:text-sm font-bold text-muted">西式喜餅 (已發/總數)</p>
+                        <p class="font-serif text-2xl sm:text-3xl font-bold text-roseDark mt-1" id="counter-western">0 / 0</p>
+                    </div>
+                    <div class="bg-ivory rounded-2xl p-4 border border-gold/40 text-center shadow-sm">
+                        <p class="text-xs sm:text-sm font-bold text-muted">中式大餅 (已發/總數)</p>
+                        <p class="font-serif text-2xl sm:text-3xl font-bold text-goldDark mt-1" id="counter-chinese">0 / 0</p>
+                    </div>
+                    <div class="bg-ivory rounded-2xl p-4 border border-gold/40 text-center shadow-sm">
+                        <p class="text-xs sm:text-sm font-bold text-muted">現場待領取組數</p>
+                        <p class="font-serif text-2xl sm:text-3xl font-bold text-sageDark mt-1" id="counter-pending">0 組</p>
+                    </div>
+                </div>
+
+                <div id="no-cake-notice-banner" class="hidden bg-sageLight/70 rounded-2xl p-4 border border-sage/50 flex items-center justify-between gap-3">
+                    <div class="text-sm text-charcoal">
+                        <strong>ℹ️ 0304 男方喜宴場模式：</strong>目前預設關閉喜餅發放欄位，專注於幫長輩速查桌次與素食備註。（如需臨時開啟喜餅功能，可至「4. 婚紗與設定」開啟）
+                    </div>
+                </div>
+
+                <div class="bg-ivory rounded-3xl p-4 border border-gold/40 shadow-sm space-y-3">
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <div class="relative flex-1">
+                            <input type="text" id="backend-guest-search" oninput="renderBackendCakeList()" placeholder="搜尋賓客姓名、桌號..."
+                                   class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-cream border border-gold/50 focus:border-goldDark focus:outline-none text-lg">
+                            <i data-lucide="search" class="w-5 h-5 text-goldDark absolute left-4 top-1/2 -translate-y-1/2"></i>
+                        </div>
+                        <button id="walkin-cake-trigger-btn" onclick="openWalkInModal()" class="px-5 py-3.5 rounded-2xl bg-charcoal text-white font-bold text-base shadow-md hover:opacity-95 flex items-center justify-center gap-2 shrink-0">
+                            <i data-lucide="plus-circle" class="w-5 h-5 text-gold"></i>
+                            <span>臨時現場發餅（補登）</span>
+                        </button>
+                    </div>
+
+                    <div id="cake-filter-pills" class="flex flex-wrap gap-2">
+                        <button onclick="setCakeFilter('all')" id="cfilter-all" class="px-4 py-2 rounded-xl text-sm font-bold bg-charcoal text-white">全部名單</button>
+                        <button onclick="setCakeFilter('pending')" id="cfilter-pending" class="px-4 py-2 rounded-xl text-sm font-bold bg-cream text-charcoal border border-gold/40">僅看未領取</button>
+                        <button onclick="setCakeFilter('collected')" id="cfilter-collected" class="px-4 py-2 rounded-xl text-sm font-bold bg-cream text-charcoal border border-gold/40">已發放紀錄</button>
+                    </div>
+                </div>
+
+                <div id="backend-cake-list" class="space-y-3"></div>
+            </div>
+
+            <!-- 後台分頁 2：名冊匯入與一鍵打包帶走婚禮回憶 -->
+            <div id="bpanel-excel" class="hidden space-y-5">
+                <div class="bg-ivory rounded-3xl p-6 border border-gold/40 shadow-sm space-y-4">
+                    <h3 class="font-serif text-2xl font-bold text-charcoal">Excel / CSV 賓客與喜餅名冊匯入</h3>
+                    <p class="text-base text-muted">支援欄位：<code class="bg-cream px-1.5 py-0.5 rounded border">場次(0304/0307)</code>、<code class="bg-cream px-1.5 py-0.5 rounded border">姓名</code>、<code class="bg-cream px-1.5 py-0.5 rounded border">桌號</code>、<code class="bg-cream px-1.5 py-0.5 rounded border">西式喜餅</code>、<code class="bg-cream px-1.5 py-0.5 rounded border">中式大餅</code>、<code class="bg-cream px-1.5 py-0.5 rounded border">備註(素食/已寄送)</code>、<code class="bg-cream px-1.5 py-0.5 rounded border">指定招待</code>。</p>
+
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="downloadGuestTemplate()" class="px-5 py-3.5 rounded-2xl bg-sage text-white font-bold text-base shadow-sm flex items-center gap-2">
+                            <i data-lucide="download" class="w-5 h-5"></i>
+                            <span>下載標準名冊範本 (.xlsx)</span>
+                        </button>
+
+                        <label for="import-xlsx-file" class="px-5 py-3.5 rounded-2xl bg-gold text-white font-bold text-base shadow-sm cursor-pointer flex items-center gap-2">
+                            <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+                            <span>上傳填好的名冊匯入</span>
+                            <input type="file" id="import-xlsx-file" accept=".xlsx, .xls, .csv" onchange="processExcelUpload(event)" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-br from-ivory to-roseLight/40 rounded-3xl p-6 border-2 border-gold shadow-md space-y-4">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="archive" class="w-7 h-7 text-goldDark"></i>
+                        <h3 class="font-serif text-2xl font-bold text-charcoal">一鍵打包帶走婚禮回憶</h3>
+                    </div>
+                    <p class="text-base text-muted">婚宴結束後，可隨時將本場次的發餅對帳明細、所有賓客上傳照片以及祝福語永久保存下來：</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <button onclick="exportFullExcelReport()" class="p-4 rounded-2xl bg-ivory border-2 border-sage text-charcoal font-bold text-base shadow-sm hover:bg-sageLight/40 flex flex-col items-center text-center gap-2">
+                            <i data-lucide="file-spreadsheet" class="w-8 h-8 text-sageDark"></i>
+                            <span>1. 匯出 Excel 對帳與祝福總表</span>
+                            <span class="text-xs text-muted font-normal">含喜餅核銷紀錄＋所有留言</span>
+                        </button>
+
+                        <button onclick="downloadPhotosZip()" class="p-4 rounded-2xl bg-ivory border-2 border-gold text-charcoal font-bold text-base shadow-sm hover:bg-cream flex flex-col items-center text-center gap-2">
+                            <i data-lucide="folder-down" class="w-8 h-8 text-goldDark"></i>
+                            <span>2. 下載賓客照片打包 (.zip)</span>
+                            <span class="text-xs text-muted font-normal">自動將所有側拍美照打包成壓縮檔</span>
+                        </button>
+
+                        <button onclick="openPrintableMemoryBook()" class="p-4 rounded-2xl bg-ivory border-2 border-rose text-charcoal font-bold text-base shadow-sm hover:bg-roseLight/40 flex flex-col items-center text-center gap-2">
+                            <i data-lucide="book-open" class="w-8 h-8 text-roseDark"></i>
+                            <span>3. 拍立得祝福紀念冊 (可印PDF)</span>
+                            <span class="text-xs text-muted font-normal">精美排版相簿，可一鍵列印留念</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-ivory rounded-3xl p-5 border border-rose/50 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h4 class="font-bold text-base text-charcoal">正式婚宴前清除測試資料</h4>
+                        <p class="text-xs text-muted">一鍵清空所有範例與測試用的祝福留言、抽獎紀錄，重新歸零計算。</p>
+                    </div>
+                    <button onclick="clearDemoDataForSession()" class="px-4 py-2.5 rounded-xl bg-roseLight border border-rose text-roseDark font-bold text-sm hover:bg-rose hover:text-white transition-all flex items-center gap-1.5">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        <span>一鍵清除測試資料</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 後台分頁 3：舞台大螢幕拉霸抽獎機 -->
+            <div id="bpanel-lottery" class="hidden space-y-5">
+                <div class="bg-gradient-to-b from-ivory to-roseLight/40 rounded-3xl p-6 sm:p-8 border-2 border-gold shadow-lg text-center space-y-6 relative">
+                    <div class="flex items-center justify-between gap-2">
+                        <span id="stage-lottery-badge" class="inline-block px-4 py-1 rounded-full bg-rose text-white text-sm font-bold">0304 喜宴場・大螢幕抽獎機</span>
+                        <button onclick="toggleLotteryFullscreen()" class="px-3.5 py-1.5 rounded-xl bg-charcoal text-white text-sm font-bold flex items-center gap-1.5 shadow-sm hover:opacity-90">
+                            <i data-lucide="maximize" class="w-4 h-4 text-gold"></i>
+                            <span>⛶ 投影全螢幕</span>
+                        </button>
+                    </div>
+
+                    <h3 class="font-serif text-3xl sm:text-4xl font-bold text-charcoal">✨ 好世宸雙・幸運拉霸開獎 ✨</h3>
+
+                    <div class="max-w-md mx-auto bg-cream p-3 rounded-2xl border border-gold/40 space-y-2">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="setLotterySource('wishes')" id="lsrc-wishes" class="py-2 px-3 rounded-xl text-sm font-bold bg-gold text-white shadow-sm">
+                                📸 祝福照片抽獎池
+                            </button>
+                            <button onclick="setLotterySource('guests')" id="lsrc-guests" class="py-2 px-3 rounded-xl text-sm font-bold bg-ivory text-charcoal border border-gold/40">
+                                📋 匯入賓客名單(保底模式)
+                            </button>
+                        </div>
+                        <p class="text-sm font-bold text-goldDark" id="lottery-pool-status">目前抽獎池共有 0 位賓客</p>
+                    </div>
+
+                    <div id="stage-slot-frame" class="bg-ivory rounded-3xl p-6 border-4 border-gold/70 shadow-inner max-w-lg mx-auto min-h-[270px] flex flex-col items-center justify-center space-y-3">
+                        <div id="stage-slot-ticket" class="px-5 py-1.5 rounded-full bg-charcoal text-gold font-mono font-bold text-2xl">
+                            準備開獎
+                        </div>
+                        <div id="stage-slot-photo-box" class="hidden w-52 h-52 rounded-2xl overflow-hidden border-2 border-rose shadow-md mx-auto">
+                            <img id="stage-slot-photo" src="" alt="賓客美照" class="w-full h-full object-cover">
+                        </div>
+                        <h4 id="stage-slot-name" class="font-serif text-3xl sm:text-5xl font-bold text-charcoal">
+                            按下按鈕開始滾動
+                        </h4>
+                        <p id="stage-slot-desc" class="text-lg text-muted max-w-md">
+                            如遇現場網路全斷，可切換上方「匯入賓客名單(保底模式)」直接抽桌號與姓名！
+                        </p>
+                    </div>
+
+                    <div class="max-w-md mx-auto space-y-3">
+                        <label class="inline-flex items-center gap-2 text-base text-charcoal cursor-pointer">
+                            <input type="checkbox" id="lottery-exclude-winners" checked class="w-5 h-5 accent-rose rounded">
+                            <span>排除已中獎者（避免重複中獎）</span>
+                        </label>
+                        <button id="stage-slot-btn" onclick="toggleStageSlotMachine()" class="w-full py-5 rounded-2xl bg-rose text-white font-serif font-bold text-2xl shadow-xl hover:opacity-95 active:scale-95 transition-all flex items-center justify-center gap-3">
+                            <span>🎲 開始滾動抽獎</span>
+                        </button>
+                    </div>
+
+                    <div id="stage-winners-history" class="hidden pt-4 border-t border-gold/40 text-left max-w-lg mx-auto space-y-2">
+                        <p class="font-bold text-base text-goldDark">🏆 本場已開出得主名單：</p>
+                        <div id="stage-winners-chips" class="flex flex-wrap gap-2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 後台分頁 4：多機雲端連線狀態、活動開關、婚紗裝飾照片、場地與招待設定 -->
+            <div id="bpanel-settings" class="hidden space-y-6">
+                <!-- 0. 多台手機跨裝置即時同步狀態 (已內建 rjyc-wedding) -->
+                <div class="bg-gradient-to-br from-ivory to-sageLight/50 rounded-3xl p-6 border-2 border-sage shadow-md space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-sage text-white text-xs font-bold">已內建多機雲端</span>
+                            <h3 class="font-serif text-xl font-bold text-charcoal">☁️ 多台手機跨裝置即時同步（rjyc-wedding）</h3>
+                        </div>
+                        <span id="cloud-config-status-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800">✔ 已內建專案設定</span>
+                    </div>
+                    <p class="text-sm text-muted">
+                        已直接將您的 Firebase 專案（<strong>rjyc-wedding</strong>）寫入網頁中！所有工作人員與賓客只要打開您的網址即可自動連線同步，不需手動輸入任何設定碼。
+                    </p>
+                </div>
+
+                <div class="bg-gradient-to-r from-ivory to-roseLight/40 rounded-3xl p-6 border-2 border-rose/60 shadow-sm flex items-center justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-rose text-white text-xs font-bold">婚禮驚喜控制</span>
+                            <h3 class="font-serif text-xl font-bold text-charcoal">🎁 開放【現場照片與抽獎】活動</h3>
+                        </div>
+                        <p class="text-sm text-muted mt-1">預設<strong>關閉</strong>（提前寄發電子喜帖時賓客完全看不到抽獎功能）；婚禮當天開啟後，賓客頁面才會出現「傳照片抽大獎」區塊。</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                        <input type="checkbox" id="toggle-session-lottery-feature" onchange="toggleLotteryFeatureForSession()" class="sr-only peer">
+                        <div class="w-14 h-8 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-gold"></div>
+                    </label>
+                </div>
+
+                <div class="bg-ivory rounded-3xl p-6 border border-gold/50 shadow-sm flex items-center justify-between gap-4">
+                    <div>
+                        <h3 class="font-serif text-xl font-bold text-charcoal">開啟本場喜餅發放功能</h3>
+                        <p class="text-sm text-muted">0304 男方場預設關閉（僅顯示座位速查）；0307 女方場預設開啟。可隨時手動切換。</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                        <input type="checkbox" id="toggle-session-cake-feature" onchange="toggleCakeFeatureForSession()" class="sr-only peer">
+                        <div class="w-14 h-8 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[4px] after:left-[4px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-rose"></div>
+                    </label>
+                </div>
+
+                <div class="bg-ivory rounded-3xl p-6 border border-gold/40 shadow-sm space-y-3">
+                    <h3 class="font-serif text-xl font-bold text-charcoal">🔗 兩場次專屬網址（分享給賓客與工作人員）</h3>
+                    <p class="text-sm text-muted">網址已直接內建雲端同步功能，複製下方短網址即可製作 QR Code 或傳到工作人員群組。</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <button onclick="copySessionShareUrl('0304')" class="p-3.5 rounded-2xl bg-roseLight/70 border border-rose text-charcoal font-bold text-sm flex items-center justify-between gap-2 hover:bg-roseLight">
+                            <span>複製「0304 喜宴場」網址</span>
+                            <i data-lucide="copy" class="w-4 h-4 text-roseDark shrink-0"></i>
+                        </button>
+                        <button onclick="copySessionShareUrl('0307')" class="p-3.5 rounded-2xl bg-sageLight/70 border border-sage text-charcoal font-bold text-sm flex items-center justify-between gap-2 hover:bg-sageLight">
+                            <span>複製「0307 歸寧場」網址</span>
+                            <i data-lucide="copy" class="w-4 h-4 text-sageDark shrink-0"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- A. 婚宴場地與時間設定 -->
+                <div class="bg-ivory rounded-3xl p-6 border border-gold/40 shadow-sm space-y-4">
+                    <h3 class="font-serif text-2xl font-bold text-charcoal">A. 場地與時間設定（<span id="settings-session-title">0304 喜宴場</span>）</h3>
+                    <p class="text-sm text-muted">若飯店場地尚未完全確定，可先留空，前台會自動顯示「場地確認中，敬請期待」。</p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-bold text-charcoal mb-1">宴客飯店／會館名稱（留空顯示確認中）</label>
+                            <input type="text" id="edit-venue-name" placeholder="例如：台中林酒店 3F 世紀廳"
+                                   class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-gold/50 text-base">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-charcoal mb-1">會館地址</label>
+                            <input type="text" id="edit-venue-address" placeholder="例如：台中市西屯區朝富路99號"
+                                   class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-gold/50 text-base">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-sm font-bold text-charcoal mb-1">Google Maps 專屬導航連結（選填，留空將自動依地址搜尋）</label>
+                            <input type="url" id="edit-venue-mapurl" placeholder="https://maps.app.goo.gl/..."
+                                   class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-gold/50 text-base">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-charcoal mb-1">迎賓接待時間</label>
+                            <input type="text" id="edit-time-welcome" placeholder="11:30"
+                                   class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-gold/50 text-base">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-charcoal mb-1">婚宴準時開席時間</label>
+                            <input type="text" id="edit-time-start" placeholder="12:00"
+                                   class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-gold/50 text-base">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-charcoal mb-1">溫馨送客時間</label>
+                            <input type="text" id="edit-time-end" placeholder="14:15"
+                                   class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-gold/50 text-base">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-charcoal mb-1">交通與停車補充說明</label>
+                            <input type="text" id="edit-parking-note" placeholder="例如：附設地下停車場，享免費停車折抵"
+                                   class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-gold/50 text-base">
+                        </div>
+                    </div>
+
+                    <button onclick="saveEventVenueSettings()" class="px-6 py-3 rounded-xl bg-sage text-white font-bold text-base shadow-sm">
+                        儲存場地與時間設定
+                    </button>
+                </div>
+
+                <!-- B. 分區帶位招待人員設定 -->
+                <div class="bg-ivory rounded-3xl p-6 border border-gold/40 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <div>
+                            <h3 class="font-serif text-2xl font-bold text-charcoal">B. 分區帶位招待設定（未確定可先留空）</h3>
+                            <p class="text-sm text-muted">設定各桌號區域的負責招待，賓客查座位時會自動提示找誰帶位；若全部留空則不顯示。</p>
+                        </div>
+                        <button onclick="addEscortZoneRow()" class="px-4 py-2 rounded-xl bg-cream border border-gold text-charcoal font-bold text-sm flex items-center gap-1">
+                            <i data-lucide="plus" class="w-4 h-4"></i> 新增分區
+                        </button>
+                    </div>
+
+                    <div id="escort-zones-editor" class="space-y-3"></div>
+
+                    <button onclick="saveEscortZones()" class="px-6 py-3 rounded-xl bg-gold text-white font-bold text-base shadow-sm">
+                        儲存帶位招待設定
+                    </button>
+                </div>
+
+                <!-- C. 婚紗照頁面三處裝飾設定 -->
+                <div class="bg-ivory rounded-3xl p-6 border border-gold/40 shadow-sm space-y-5">
+                    <div>
+                        <h3 class="font-serif text-2xl font-bold text-charcoal">C. 婚紗照頁面裝飾設定（融入頁面三處氛圍）</h3>
+                        <p class="text-sm text-muted">將婚紗照點綴在頁面各個角落（兩場次共用），自動壓縮優化且不影響長輩閱讀清晰度。</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-cream rounded-2xl p-4 border border-gold/40 space-y-3 flex flex-col justify-between">
+                            <div class="space-y-1">
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-roseLight text-roseDark">裝飾位置 1</span>
+                                <h4 class="font-bold text-base text-charcoal">首頁頂部浪漫背景圖</h4>
+                                <p class="text-xs text-muted">建議橫式照片，會自動加上柔和奶油白遮罩襯托標題。</p>
+                            </div>
+                            <div id="deco-preview-hero" class="aspect-[16/10] rounded-xl bg-ivory border border-dashed border-gold/50 overflow-hidden flex items-center justify-center text-xs text-muted">
+                                尚未設定背景圖
+                            </div>
+                            <div class="flex gap-2">
+                                <label class="flex-1 py-2 px-3 rounded-xl bg-rose text-white text-xs font-bold text-center cursor-pointer">
+                                    上傳照片
+                                    <input type="file" accept="image/*" onchange="handleDecoPhotoUpload(event, 'hero')" class="hidden">
+                                </label>
+                                <button onclick="clearDecoPhoto('hero')" class="py-2 px-3 rounded-xl bg-ivory border border-gold/50 text-xs font-bold text-muted hover:text-charcoal">移除</button>
+                            </div>
+                        </div>
+
+                        <div class="bg-cream rounded-2xl p-4 border border-gold/40 space-y-3 flex flex-col justify-between">
+                            <div class="space-y-1">
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-gold/20 text-goldDark">裝飾位置 2</span>
+                                <h4 class="font-bold text-base text-charcoal">電子喜帖拱門主視覺</h4>
+                                <p class="text-xs text-muted">建議直式婚紗照，嵌於電子喜帖正中央的浪漫拱門框。</p>
+                            </div>
+                            <div id="deco-preview-arch" class="aspect-[3/4] max-h-36 mx-auto rounded-t-full rounded-b-xl bg-ivory border border-dashed border-gold/50 overflow-hidden flex items-center justify-center text-xs text-muted px-2 text-center">
+                                使用預設雙環插畫
+                            </div>
+                            <div class="flex gap-2">
+                                <label class="flex-1 py-2 px-3 rounded-xl bg-gold text-white text-xs font-bold text-center cursor-pointer">
+                                    上傳照片
+                                    <input type="file" accept="image/*" onchange="handleDecoPhotoUpload(event, 'arch')" class="hidden">
+                                </label>
+                                <button onclick="clearDecoPhoto('arch')" class="py-2 px-3 rounded-xl bg-ivory border border-gold/50 text-xs font-bold text-muted hover:text-charcoal">移除</button>
+                            </div>
+                        </div>
+
+                        <div class="bg-cream rounded-2xl p-4 border border-gold/40 space-y-3 flex flex-col justify-between">
+                            <div class="space-y-1">
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sageLight text-sageDark">裝飾位置 3</span>
+                                <h4 class="font-bold text-base text-charcoal">中段拍立得情境插畫</h4>
+                                <p class="text-xs text-muted">穿插於座位查詢與時間地圖之間，可自訂下方浪漫短句。</p>
+                            </div>
+                            <div id="deco-preview-mid" class="aspect-[16/10] rounded-xl bg-ivory border border-dashed border-gold/50 overflow-hidden flex items-center justify-center text-xs text-muted">
+                                使用預設愛心插畫
+                            </div>
+                            <div class="flex gap-2">
+                                <label class="flex-1 py-2 px-3 rounded-xl bg-sage text-white text-xs font-bold text-center cursor-pointer">
+                                    上傳照片
+                                    <input type="file" accept="image/*" onchange="handleDecoPhotoUpload(event, 'mid')" class="hidden">
+                                </label>
+                                <button onclick="clearDecoPhoto('mid')" class="py-2 px-3 rounded-xl bg-ivory border border-gold/50 text-xs font-bold text-muted hover:text-charcoal">移除</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-gold/30 flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+                        <input type="text" id="edit-mid-caption" placeholder="輸入中段拍立得下方的浪漫短句..."
+                               class="flex-1 px-4 py-2.5 rounded-xl bg-cream border border-gold/50 text-base">
+                        <button onclick="saveMidPolaroidCaption()" class="px-5 py-2.5 rounded-xl bg-charcoal text-white font-bold text-sm shrink-0">
+                            儲存短句
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 臨時現場發餅（快速補登）彈窗 -->
+    <div id="walkin-cake-modal" class="hidden fixed inset-0 z-50 bg-charcoal/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-ivory rounded-3xl p-6 w-full max-w-md border-2 border-gold shadow-2xl space-y-4">
+            <h3 class="font-serif text-2xl font-bold text-charcoal">➕ 臨時現場發餅（快速補登）</h3>
+            <p class="text-sm text-muted">適用於不在原名冊內的臨時親友、或現場臨時加發喜餅。</p>
+
+            <form onsubmit="submitWalkInCake(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-charcoal mb-1">親友姓名 *</label>
+                    <input type="text" id="walkin-name" required placeholder="請輸入姓名"
+                           class="w-full px-4 py-3 rounded-xl bg-cream border border-gold/50 text-lg font-bold">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-sm font-bold text-roseDark mb-1">西式喜餅（盒）</label>
+                        <input type="number" id="walkin-western" min="0" value="1"
+                               class="w-full px-4 py-3 rounded-xl bg-cream border border-gold/50 text-lg font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-goldDark mb-1">中式大餅（盒）</label>
+                        <input type="number" id="walkin-chinese" min="0" value="0"
+                               class="w-full px-4 py-3 rounded-xl bg-cream border border-gold/50 text-lg font-bold">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-charcoal mb-1">備註說明</label>
+                    <input type="text" id="walkin-note" value="現場臨時補發"
+                           class="w-full px-4 py-3 rounded-xl bg-cream border border-gold/50 text-base">
+                </div>
+                <div class="grid grid-cols-2 gap-3 pt-2">
+                    <button type="button" onclick="closeWalkInModal()" class="py-3 rounded-xl bg-cream border border-gold/50 font-bold text-charcoal">
+                        取消
+                    </button>
+                    <button type="submit" class="py-3 rounded-xl bg-rose text-white font-bold shadow-md">
+                        確認發放並補登
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 拍立得祝福紀念冊（支援列印 / 存成 PDF） -->
+    <div id="printable-memory-book" class="hidden fixed inset-0 z-50 bg-cream overflow-y-auto p-6">
+        <div class="max-w-4xl mx-auto space-y-6">
+            <div class="no-print flex flex-wrap items-center justify-between gap-3 bg-ivory p-4 rounded-2xl border border-gold/50 shadow-sm">
+                <div>
+                    <h3 class="font-serif text-2xl font-bold text-charcoal">RJ + YC 好世宸雙・拍立得祝福紀念冊</h3>
+                    <p id="memory-book-subtitle" class="text-sm text-muted"></p>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-gold text-white font-bold text-sm flex items-center gap-1.5 shadow-sm">
+                        <i data-lucide="printer" class="w-4 h-4"></i>
+                        <span>列印 / 另存 PDF</span>
+                    </button>
+                    <button onclick="closePrintableMemoryBook()" class="px-4 py-2.5 rounded-xl bg-charcoal text-white font-bold text-sm">
+                        關閉
+                    </button>
+                </div>
+            </div>
+            <div id="memory-book-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-5"></div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, getDocs, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // 已直接內建您的專屬 Firebase 專案設定，所有手機開啟網頁即自動連線同步
+        const BUILTIN_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyDYGxGnxM-0KelfWTkTKiUOwF0dBM-rREo",
+            authDomain: "rjyc-wedding.firebaseapp.com",
+            projectId: "rjyc-wedding",
+            storageBucket: "rjyc-wedding.firebasestorage.app",
+            messagingSenderId: "172980456408",
+            appId: "1:172980456408:web:01bbf57e85acb6579540ad"
+        };
+
+        const defaultEventConfigs = {
+            "0304": {
+                code: "0304",
+                name: "0304 喜宴場",
+                badge: "第一場｜0304 喜宴場",
+                enableLottery: false,
+                enableCake: false,
+                venueName: "",
+                venueAddress: "",
+                mapUrl: "",
+                welcomeTime: "11:30",
+                startTime: "12:00",
+                endTime: "14:15",
+                parkingNote: "詳細交通與停車資訊將於場地確認後更新",
+                escortZones: []
+            },
+            "0307": {
+                code: "0307",
+                name: "0307 歸寧場",
+                badge: "第二場｜0307 歸寧場",
+                enableLottery: false,
+                enableCake: true,
+                venueName: "",
+                venueAddress: "",
+                mapUrl: "",
+                welcomeTime: "11:30",
+                startTime: "12:00",
+                endTime: "14:15",
+                parkingNote: "詳細交通與停車資訊將於場地確認後更新",
+                escortZones: []
+            }
+        };
+
+        const defaultDecorations = {
+            heroBg: "",
+            archPhoto: "",
+            midPhoto: "",
+            midCaption: "「從相識到相守，感謝生命中最美好的相遇。」"
+        };
+
+        const initialDemoGuests = [
+            { id: "g_0304_1", session: "0304", name: "陳大文", table: "第 3 桌", western: 0, chinese: 0, isVeg: false, isShipped: false, customEscort: "", note: "男方大學同學", collected: false, collectedBy: "", collectedAt: "" },
+            { id: "g_0304_2", session: "0304", name: "陳志明", table: "第 3 桌", western: 0, chinese: 0, isVeg: true, isShipped: false, customEscort: "", note: "素食套餐", collected: false, collectedBy: "", collectedAt: "" },
+            { id: "g_0304_3", session: "0304", name: "林雅婷", table: "第 4 桌", western: 0, chinese: 0, isVeg: false, isShipped: false, customEscort: "", note: "", collected: false, collectedBy: "", collectedAt: "" },
+            { id: "g_0307_1", session: "0307", name: "林美玲", table: "第 1 桌", western: 1, chinese: 1, isVeg: false, isShipped: false, customEscort: "", note: "", collected: false, collectedBy: "", collectedAt: "" },
+            { id: "g_0307_2", session: "0307", name: "黃俊傑", table: "第 5 桌", western: 1, chinese: 0, isVeg: true, isShipped: false, customEscort: "", note: "素食", collected: false, collectedBy: "", collectedAt: "" },
+            { id: "g_0307_3", session: "0307", name: "張惠妹", table: "第 1 桌", western: 1, chinese: 1, isVeg: false, isShipped: true, customEscort: "", note: "已提前宅配", collected: true, collectedBy: "已寄送", collectedAt: "已寄送" }
+        ];
+
+        const initialDemoWishes = [
+            { id: "wish_demo_0304_1", session: "0304", ticketNo: "001", name: "男方伴郎團", message: "恭喜 RJ & YC 好世宸雙！百年好合、永遠幸福快樂！", photo: "", createdAt: Date.now() - 3600000 },
+            { id: "wish_demo_0307_1", session: "0307", ticketNo: "001", name: "女方表姊一家", message: "0307 歸寧場滿滿的祝福送給你們，早生貴子、甜甜蜜蜜！", photo: "", createdAt: Date.now() - 1800000 }
+        ];
+
+        let activeSession = "0304";
+        let staffLockedSession = "0304";
+        let cakeFilterMode = "all";
+        let eventConfigs = JSON.parse(JSON.stringify(defaultEventConfigs));
+        let pageDecorations = JSON.parse(JSON.stringify(defaultDecorations));
+        let guestsData = [];
+        let wishesData = [];
+        let compressedUploadBase64 = "";
+
+        let secretTapCount = 0;
+        let secretTapTimer = null;
+
+        let lotterySourceMode = "wishes";
+        let slotTimer = null;
+        let currentCandidate = null;
+        let wonRecords = { "0304": [], "0307": [] };
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let isCloudOnline = false;
+        let unsubGuests = null;
+        let unsubWishes = null;
+        let unsubSettings = null;
+
+        const appId = 'rjyc-wedding-2026';
+        const syncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('rjyc_wedding_sync_channel') : null;
+
+        if (syncChannel) {
+            syncChannel.onmessage = (ev) => {
+                if (ev.data && ev.data.type === 'STATE_UPDATED') {
+                    loadLocalStorageState();
+                    refreshAllGuestUI();
+                    if (!document.getElementById('staff-backend-screen').classList.contains('hidden')) {
+                        renderBackendCakeList();
+                        updateLotteryStatusUI();
+                    }
+                }
+            };
+        }
+
+        function notifySiblingTabs() {
+            if (syncChannel) {
+                syncChannel.postMessage({ type: 'STATE_UPDATED', ts: Date.now() });
+            }
+        }
+
+        async function connectFirebaseWithConfig(cfgObj) {
+            if (!cfgObj || !cfgObj.apiKey || !cfgObj.projectId) return false;
+            try {
+                if (unsubGuests) { unsubGuests(); unsubGuests = null; }
+                if (unsubWishes) { unsubWishes(); unsubWishes = null; }
+                if (unsubSettings) { unsubSettings(); unsubSettings = null; }
+
+                const existingApps = getApps();
+                for (const a of existingApps) {
+                    await deleteApp(a);
+                }
+
+                const app = initializeApp(cfgObj);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                await signInAnonymously(auth);
+
+                return new Promise((resolve) => {
+                    onAuthStateChanged(auth, async (user) => {
+                        if (user) {
+                            currentUser = user;
+                            isCloudOnline = true;
+                            updateSyncIndicator();
+                            attachCloudListeners();
+                            await processOfflineQueue();
+                            resolve(true);
+                        }
+                    });
+                });
+            } catch (err) {
+                console.error("Firebase 連線失敗:", err);
+                isCloudOnline = false;
+                updateSyncIndicator();
+                return false;
+            }
+        }
+
+        // ==========================================
+        // 1. 初始化與 URL 分流 (?s=0304 / ?s=0307)
+        // ==========================================
+        async function bootSystem() {
+            const params = new URLSearchParams(window.location.search);
+            const sParam = params.get('s');
+            activeSession = (sParam === '0307') ? '0307' : '0304';
+
+            const savedOp = localStorage.getItem('rjyc_staff_op');
+            if (savedOp) document.getElementById('operator-name-input').value = savedOp;
+
+            loadLocalStorageState();
+            refreshAllGuestUI();
+            lucide.createIcons();
+
+            window.addEventListener('online', () => {
+                updateSyncIndicator();
+                processOfflineQueue();
+            });
+            window.addEventListener('offline', () => {
+                updateSyncIndicator();
+                showToast('⚠️ 目前網路訊號較弱，已切換為離線暫存模式');
+            });
+
+            // 自動連線內建的 rjyc-wedding Firebase 資料庫
+            await connectFirebaseWithConfig(BUILTIN_FIREBASE_CONFIG);
+        }
+
+        function loadLocalStorageState() {
+            const gCache = localStorage.getItem('rjyc_guests_v5');
+            guestsData = gCache ? JSON.parse(gCache) : JSON.parse(JSON.stringify(initialDemoGuests));
+            if (!gCache) saveGuestsLocal();
+
+            const wCache = localStorage.getItem('rjyc_wishes_v5');
+            wishesData = wCache ? JSON.parse(wCache) : JSON.parse(JSON.stringify(initialDemoWishes));
+            if (!wCache) saveWishesLocal();
+
+            const cfgCache = localStorage.getItem('rjyc_configs_v5');
+            if (cfgCache) {
+                const parsed = JSON.parse(cfgCache);
+                eventConfigs = {
+                    "0304": { ...defaultEventConfigs["0304"], ...(parsed["0304"] || {}) },
+                    "0307": { ...defaultEventConfigs["0307"], ...(parsed["0307"] || {}) }
+                };
+            }
+
+            const decoCache = localStorage.getItem('rjyc_decorations_v5');
+            if (decoCache) {
+                pageDecorations = { ...defaultDecorations, ...JSON.parse(decoCache) };
+            }
+        }
+
+        function saveGuestsLocal() {
+            localStorage.setItem('rjyc_guests_v5', JSON.stringify(guestsData));
+            notifySiblingTabs();
+        }
+
+        function saveWishesLocal() {
+            try {
+                localStorage.setItem('rjyc_wishes_v5', JSON.stringify(wishesData));
+                notifySiblingTabs();
+            } catch (e) {
+                console.warn("LocalStorage 容量提醒");
+            }
+        }
+
+        function saveConfigsLocal() {
+            localStorage.setItem('rjyc_configs_v5', JSON.stringify(eventConfigs));
+            localStorage.setItem('rjyc_decorations_v5', JSON.stringify(pageDecorations));
+            notifySiblingTabs();
+        }
+
+        function attachCloudListeners() {
+            if (!db || !currentUser) return;
+
+            const guestsRef = collection(db, 'artifacts', appId, 'public', 'data', 'guests_v5');
+            unsubGuests = onSnapshot(guestsRef, async (snap) => {
+                if (snap.empty) {
+                    const batch = writeBatch(db);
+                    guestsData.forEach(item => {
+                        batch.set(doc(db, 'artifacts', appId, 'public', 'data', 'guests_v5', item.id), item);
+                    });
+                    await batch.commit();
+                } else {
+                    const list = [];
+                    snap.forEach(d => list.push(d.data()));
+                    guestsData = list;
+                    localStorage.setItem('rjyc_guests_v5', JSON.stringify(guestsData));
+                    refreshAllGuestUI();
+                    if (!document.getElementById('staff-backend-screen').classList.contains('hidden')) {
+                        renderBackendCakeList();
+                    }
+                }
+            }, () => {
+                isCloudOnline = false;
+                updateSyncIndicator();
+            });
+
+            const wishesRef = collection(db, 'artifacts', appId, 'public', 'data', 'wishes_v5');
+            unsubWishes = onSnapshot(wishesRef, async (snap) => {
+                if (snap.empty) {
+                    const batch = writeBatch(db);
+                    wishesData.forEach(item => {
+                        batch.set(doc(db, 'artifacts', appId, 'public', 'data', 'wishes_v5', item.id), item);
+                    });
+                    await batch.commit();
+                } else {
+                    const list = [];
+                    snap.forEach(d => list.push(d.data()));
+                    list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    wishesData = list;
+                    localStorage.setItem('rjyc_wishes_v5', JSON.stringify(wishesData));
+                    renderWishesFeed();
+                    updateLotteryStatusUI();
+                }
+            });
+
+            const cfgRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings_v5', 'main');
+            unsubSettings = onSnapshot(cfgRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    if (data.eventConfigs) eventConfigs = data.eventConfigs;
+                    if (data.pageDecorations) pageDecorations = { ...defaultDecorations, ...data.pageDecorations };
+                    localStorage.setItem('rjyc_configs_v5', JSON.stringify(eventConfigs));
+                    localStorage.setItem('rjyc_decorations_v5', JSON.stringify(pageDecorations));
+                    refreshAllGuestUI();
+                }
+            });
+        }
+
+        function pushOfflineQueue(action) {
+            const q = JSON.parse(localStorage.getItem('rjyc_sync_queue_v5') || '[]');
+            q.push(action);
+            localStorage.setItem('rjyc_sync_queue_v5', JSON.stringify(q));
+            updateSyncIndicator();
+        }
+
+        async function processOfflineQueue() {
+            if (!navigator.onLine || !db || !currentUser) return;
+            const q = JSON.parse(localStorage.getItem('rjyc_sync_queue_v5') || '[]');
+            if (q.length === 0) return;
+            try {
+                for (const item of q) {
+                    if (item.type === 'UPSERT_GUEST') {
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'guests_v5', item.id), item.payload, { merge: true });
+                    }
+                }
+                localStorage.removeItem('rjyc_sync_queue_v5');
+                updateSyncIndicator();
+                showToast('🟢 網路已恢復，離線紀錄已自動同步！');
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function updateSyncIndicator() {
+            const el = document.getElementById('backend-sync-indicator');
+            const badge = document.getElementById('cloud-config-status-badge');
+            const q = JSON.parse(localStorage.getItem('rjyc_sync_queue_v5') || '[]');
+
+            if (navigator.onLine && isCloudOnline) {
+                el.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span><span>多機雲端即時同步中</span>`;
+                if (badge) {
+                    badge.className = "text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800";
+                    badge.textContent = "✔ 已連線 (rjyc-wedding)";
+                }
+            } else {
+                const suffix = q.length > 0 ? ` (${q.length}筆待補傳)` : '';
+                el.innerHTML = `<span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span><span>離線暫存中${suffix}</span>`;
+                if (badge) {
+                    badge.className = "text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800";
+                    badge.textContent = "網路離線・恢復後自動同步";
+                }
+            }
+        }
+
+        // ==========================================
+        // 2. 賓客端畫面刷新
+        // ==========================================
+        function refreshAllGuestUI() {
+            const cfg = eventConfigs[activeSession];
+            document.getElementById('header-session-label').textContent = cfg.name;
+            document.getElementById('home-session-badge').textContent = cfg.badge;
+            document.getElementById('seating-session-label').textContent = `${cfg.name}・座位查詢`;
+            document.getElementById('info-session-badge').textContent = `${cfg.name}・時間與交通`;
+            document.getElementById('inv-session-heading').textContent = `誠摯邀請您蒞臨 ${cfg.name}`;
+
+            const lotteryOpen = Boolean(cfg.enableLottery);
+            const quickGrid = document.getElementById('hero-quick-grid');
+            const lotteryBtn = document.getElementById('hero-btn-lottery');
+            const wishesSec = document.getElementById('sec-wishes');
+
+            if (lotteryOpen) {
+                quickGrid.className = "grid grid-cols-2 gap-3.5";
+                lotteryBtn.classList.remove('hidden');
+                wishesSec.classList.remove('hidden');
+            } else {
+                quickGrid.className = "grid grid-cols-1 sm:grid-cols-3 gap-3.5";
+                lotteryBtn.classList.add('hidden');
+                wishesSec.classList.add('hidden');
+            }
+
+            renderPageDecorationsUI();
+            renderSurnameQuickBar();
+            handleSeatSearch();
+            renderVenueAndScheduleUI();
+            renderWishesFeed();
+            updateMyTicketUI();
+        }
+
+        function renderPageDecorationsUI() {
+            const heroImg = document.getElementById('hero-deco-bg-img');
+            const heroOverlay = document.getElementById('hero-deco-overlay');
+            if (pageDecorations.heroBg) {
+                heroImg.src = pageDecorations.heroBg;
+                heroImg.classList.remove('hidden');
+                heroOverlay.classList.remove('hidden');
+            } else {
+                heroImg.classList.add('hidden');
+                heroOverlay.classList.add('hidden');
+            }
+
+            const archSlot = document.getElementById('invitation-arch-slot');
+            if (pageDecorations.archPhoto) {
+                archSlot.innerHTML = `<img src="${pageDecorations.archPhoto}" alt="RJ & YC 婚紗主視覺" class="w-full h-full object-cover">`;
+            } else {
+                archSlot.innerHTML = `
+                    <div class="w-full h-full bg-gradient-to-b from-[#F8EFEF] via-[#FDFBF7] to-[#EEF3F0] flex flex-col items-center justify-center p-5 text-center space-y-3">
+                        <svg class="w-24 h-24" viewBox="0 0 100 100" fill="none">
+                            <circle cx="38" cy="54" r="21" stroke="#C8A97E" stroke-width="3.5"/>
+                            <circle cx="62" cy="54" r="21" stroke="#B87D7D" stroke-width="3.5"/>
+                            <path d="M50 20 L54 28 L62 28 L56 33 L58 41 L50 36 L42 41 L44 33 L38 28 L46 28 Z" fill="#C8A97E"/>
+                        </svg>
+                        <p class="font-serif text-xl font-bold text-charcoal">永結同心</p>
+                        <p class="text-xs text-muted tracking-widest">FOREVER &amp; ALWAYS</p>
+                    </div>
+                `;
+            }
+
+            const midSlot = document.getElementById('mid-polaroid-slot');
+            if (pageDecorations.midPhoto) {
+                midSlot.innerHTML = `<img src="${pageDecorations.midPhoto}" alt="甜蜜合影" class="w-full h-full object-cover">`;
+            } else {
+                midSlot.innerHTML = `
+                    <div class="p-6 flex flex-col items-center justify-center space-y-2">
+                        <svg class="w-20 h-20" viewBox="0 0 100 100" fill="none">
+                            <path d="M50 82 C20 62 15 40 30 28 C40 20 50 30 50 35 C50 30 60 20 70 28 C85 40 80 62 50 82 Z" fill="#D8A7A7" fill-opacity="0.35" stroke="#B87D7D" stroke-width="3"/>
+                        </svg>
+                        <span class="text-xs tracking-[0.2em] text-goldDark font-serif font-bold">LOVE &amp; HAPPINESS</span>
+                    </div>
+                `;
+            }
+            document.getElementById('mid-polaroid-caption').textContent = pageDecorations.midCaption || defaultDecorations.midCaption;
+        }
+
+        function renderSurnameQuickBar() {
+            const sessionGuests = guestsData.filter(g => g.session === activeSession);
+            const surnames = [...new Set(sessionGuests.map(g => g.name.trim().charAt(0)).filter(Boolean))];
+            const bar = document.getElementById('surname-quick-bar');
+
+            if (surnames.length === 0) {
+                bar.innerHTML = `<span class="text-sm text-muted">尚未匯入賓客名單</span>`;
+                return;
+            }
+
+            bar.innerHTML = surnames.map(s => `
+                <button onclick="filterBySurname('${s}')" class="px-4 py-2 rounded-xl bg-cream border-2 border-gold/60 text-charcoal font-serif font-bold text-xl hover:bg-roseLight active:scale-95 transition-all">
+                    ${s}
+                </button>
+            `).join('');
+        }
+
+        window.filterBySurname = function(surname) {
+            document.getElementById('seat-search-input').value = surname;
+            handleSeatSearch();
+        };
+
+        window.clearSeatSearch = function() {
+            document.getElementById('seat-search-input').value = '';
+            document.getElementById('seat-clear-btn').classList.add('hidden');
+            handleSeatSearch();
+        };
+
+        function findEscortForGuest(guest) {
+            if (guest.customEscort && guest.customEscort.trim() !== '') {
+                return { name: guest.customEscort.trim(), feature: "您的專屬貴賓帶位招待" };
+            }
+            const zones = eventConfigs[activeSession].escortZones || [];
+            if (zones.length === 0) return null;
+
+            const tableNumMatch = String(guest.table).match(/\d+/);
+            const tNum = tableNumMatch ? parseInt(tableNumMatch[0]) : null;
+
+            for (const z of zones) {
+                if (!z.escortName || !z.escortName.trim()) continue;
+                if (z.range.includes('主') && String(guest.table).includes('主')) {
+                    return { name: z.escortName.trim(), feature: z.feature || '' };
+                }
+                const rangeNums = z.range.match(/\d+/g);
+                if (tNum && rangeNums) {
+                    const min = parseInt(rangeNums[0]);
+                    const max = rangeNums.length > 1 ? parseInt(rangeNums[1]) : min;
+                    if (tNum >= min && tNum <= max) {
+                        return { name: z.escortName.trim(), feature: z.feature || '' };
+                    }
+                }
+            }
+            return null;
+        }
+
+        window.handleSeatSearch = function() {
+            const q = document.getElementById('seat-search-input').value.trim();
+            const clearBtn = document.getElementById('seat-clear-btn');
+            const area = document.getElementById('seat-results-area');
+
+            document.querySelectorAll('.hall-node').forEach(n => {
+                n.classList.remove('ring-4', 'ring-roseDark', 'bg-roseLight', 'scale-105');
+            });
+
+            if (!q) {
+                clearBtn.classList.add('hidden');
+                area.innerHTML = `<div class="p-4 rounded-2xl bg-cream border border-dashed border-gold/50 text-center text-muted text-base">點選上方「姓氏按鈕」或輸入姓名，即可查詢桌號與帶位招待 ✨</div>`;
+                return;
+            }
+
+            clearBtn.classList.remove('hidden');
+            const matches = guestsData.filter(g => g.session === activeSession && (g.name.includes(q) || String(g.table).includes(q)));
+
+            if (matches.length === 0) {
+                area.innerHTML = `
+                    <div class="p-5 rounded-2xl bg-roseLight/50 border border-rose text-center space-y-1">
+                        <p class="font-bold text-lg text-charcoal">在「${eventConfigs[activeSession].name}」找不到「${q}」</p>
+                        <p class="text-base text-muted">請確認名字是否正確，或直接洽詢入口處招待人員為您引導！</p>
+                    </div>
+                `;
+                return;
+            }
+
+            area.innerHTML = matches.map(guest => {
+                const tStr = String(guest.table);
+                let nodeId = 'map-node-3';
+                if (tStr.includes('主')) nodeId = 'map-node-MAIN';
+                else if (tStr.includes('1')) nodeId = 'map-node-1';
+                else if (tStr.includes('2')) nodeId = 'map-node-2';
+                else if (tStr.includes('4')) nodeId = 'map-node-4';
+                else if (tStr.includes('5')) nodeId = 'map-node-5';
+                else if (tStr.includes('6')) nodeId = 'map-node-6';
+                const nodeEl = document.getElementById(nodeId);
+                if (nodeEl) nodeEl.classList.add('ring-4', 'ring-roseDark', 'bg-roseLight', 'scale-105');
+
+                const tablemates = guestsData
+                    .filter(other => other.session === activeSession && other.table === guest.table && other.id !== guest.id)
+                    .map(other => other.name);
+
+                const escort = findEscortForGuest(guest);
+
+                return `
+                    <div class="p-5 rounded-3xl bg-roseLight/60 border-2 border-rose space-y-3 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 border-b border-rose/30 pb-3">
+                            <div>
+                                <span class="font-bold text-2xl text-charcoal">${guest.name}</span>
+                                ${guest.isVeg ? `<span class="ml-2 inline-block px-2.5 py-0.5 rounded-full bg-sage text-white text-xs font-bold">🥬 素食套餐</span>` : ''}
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs text-muted block">您的座位</span>
+                                <span class="font-serif font-black text-3xl text-roseDark">${guest.table}</span>
+                            </div>
+                        </div>
+
+                        ${tablemates.length > 0 ? `
+                            <p class="text-base text-charcoal">
+                                <span class="font-bold text-goldDark">👥 同桌親友：</span>${tablemates.join('、')}
+                            </p>
+                        ` : ''}
+
+                        ${escort ? `
+                            <div class="bg-ivory rounded-2xl p-3.5 border border-gold/60 flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-gold/20 text-goldDark flex items-center justify-center shrink-0">
+                                    <i data-lucide="user-check" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <p class="font-bold text-base text-charcoal">您的專屬帶位招待：${escort.name}</p>
+                                    ${escort.feature ? `<p class="text-sm text-muted">${escort.feature}</p>` : ''}
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        };
+
+        window.appendPresetBlessing = function(text) {
+            const box = document.getElementById('wish-guest-msg');
+            box.value = box.value ? `${box.value} ${text}` : text;
+        };
+
+        window.handleWishPhotoSelect = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 800;
+                    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    compressedUploadBase64 = canvas.toDataURL('image/jpeg', 0.7);
+                    document.getElementById('wish-photo-preview').src = compressedUploadBase64;
+                    document.getElementById('wish-photo-preview-box').classList.remove('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.clearWishPhoto = function() {
+            compressedUploadBase64 = "";
+            document.getElementById('wish-file-input').value = "";
+            document.getElementById('wish-photo-preview-box').classList.add('hidden');
+        };
+
+        window.submitGuestWish = async function(event) {
+            event.preventDefault();
+            const name = document.getElementById('wish-guest-name').value.trim();
+            const msg = document.getElementById('wish-guest-msg').value.trim();
+            if (!name || !msg) return;
+
+            const sessionWishes = wishesData.filter(w => w.session === activeSession);
+            const ticketNo = String(sessionWishes.length + 1).padStart(3, '0');
+
+            const newEntry = {
+                id: `wish_${activeSession}_${Date.now()}`,
+                session: activeSession,
+                ticketNo,
+                name,
+                message: msg,
+                photo: compressedUploadBase64,
+                createdAt: Date.now()
+            };
+
+            wishesData.unshift(newEntry);
+            saveWishesLocal();
+            localStorage.setItem(`rjyc_ticket_${activeSession}`, JSON.stringify({ ticketNo, name }));
+
+            if (db && currentUser && navigator.onLine) {
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'wishes_v5', newEntry.id), newEntry);
+                } catch (e) {
+                    console.warn("雲端寫入稍後重試:", e);
+                }
+            }
+
+            document.getElementById('wish-upload-form').reset();
+            clearWishPhoto();
+            renderWishesFeed();
+            updateMyTicketUI();
+            openTicketModal();
+
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+            }
+        };
+
+        function updateMyTicketUI() {
+            const lotteryOpen = Boolean(eventConfigs[activeSession].enableLottery);
+            const saved = localStorage.getItem(`rjyc_ticket_${activeSession}`);
+            const pill = document.getElementById('header-ticket-pill');
+            const card = document.getElementById('wishes-my-ticket-card');
+
+            if (lotteryOpen && saved) {
+                const info = JSON.parse(saved);
+                pill.classList.remove('hidden');
+                document.getElementById('header-ticket-text').textContent = `我的抽獎券：#${info.ticketNo}`;
+
+                card.classList.remove('hidden');
+                document.getElementById('wishes-card-ticket-no').textContent = `NO. ${info.ticketNo}（${info.name}）`;
+
+                document.getElementById('modal-ticket-session').textContent = `${eventConfigs[activeSession].name}・專屬幸運抽獎券`;
+                document.getElementById('modal-ticket-number').textContent = `NO. ${info.ticketNo}`;
+                document.getElementById('modal-ticket-name').textContent = `祝賀貴賓：${info.name}`;
+            } else {
+                pill.classList.add('hidden');
+                card.classList.add('hidden');
+            }
+        }
+
+        window.openTicketModal = function() {
+            document.getElementById('ticket-modal').classList.remove('hidden');
+        };
+
+        window.closeTicketModal = function() {
+            document.getElementById('ticket-modal').classList.add('hidden');
+        };
+
+        function renderWishesFeed() {
+            const list = wishesData.filter(w => w.session === activeSession);
+            document.getElementById('wall-total-badge').textContent = `共 ${list.length} 則`;
+            const container = document.getElementById('wishes-feed-list');
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="bg-ivory rounded-3xl p-6 text-center text-muted border border-gold/40">目前還沒有祝福留言，快來搶頭香領取 NO. 001 抽獎券吧！</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(item => `
+                <div class="bg-ivory rounded-3xl p-5 shadow-sm border border-gold/40 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 rounded-full bg-roseLight text-roseDark font-bold flex items-center justify-center text-lg">
+                                ${item.name.charAt(0)}
+                            </div>
+                            <div>
+                                <p class="font-bold text-charcoal text-lg">${item.name}</p>
+                                <span class="text-xs font-mono font-bold text-goldDark bg-cream px-2 py-0.5 rounded border border-gold/40">抽獎券 NO. ${item.ticketNo}</span>
+                            </div>
+                        </div>
+                        <i data-lucide="heart" class="w-5 h-5 text-rose fill-rose/40"></i>
+                    </div>
+                    <p class="text-charcoal text-lg leading-relaxed">${item.message}</p>
+                    ${item.photo ? `<div class="rounded-2xl overflow-hidden border border-gold/30"><img src="${item.photo}" alt="現場美照" class="w-full max-h-72 object-cover"></div>` : ''}
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function renderVenueAndScheduleUI() {
+            const cfg = eventConfigs[activeSession];
+            document.getElementById('info-schedule-list').innerHTML = `
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-ivory border border-gold/30">
+                    <span class="px-3 py-1 rounded-lg bg-cream text-goldDark font-mono font-bold text-lg">${cfg.welcomeTime || '11:30'}</span>
+                    <span class="font-bold text-charcoal">迎賓雞尾酒＆拍照互動時間</span>
+                </div>
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-roseLight/70 border border-rose">
+                    <span class="px-3 py-1 rounded-lg bg-rose text-white font-mono font-bold text-lg">${cfg.startTime || '12:00'}</span>
+                    <span class="font-bold text-charcoal">婚宴準時開席・新人幸福進場</span>
+                </div>
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-ivory border border-gold/30">
+                    <span class="px-3 py-1 rounded-lg bg-cream text-goldDark font-mono font-bold text-lg">${cfg.endTime || '14:15'}</span>
+                    <span class="font-bold text-charcoal">溫馨送客＆祝福留影</span>
+                </div>
+            `;
+
+            const venueCard = document.getElementById('info-venue-card');
+            if (!cfg.venueName || cfg.venueName.trim() === '') {
+                venueCard.innerHTML = `
+                    <div class="text-center py-4 space-y-2">
+                        <div class="w-12 h-12 rounded-full bg-ivory text-sageDark mx-auto flex items-center justify-center">
+                            <i data-lucide="calendar-clock" class="w-6 h-6"></i>
+                        </div>
+                        <p class="font-serif font-bold text-2xl text-charcoal">場地確認中，敬請期待</p>
+                        <p class="text-base text-muted">${cfg.parkingNote || '我們正在為您精心籌備最棒的宴客場地，確認後將第一時間更新於此！'}</p>
+                    </div>
+                `;
+            } else {
+                const navHref = (cfg.mapUrl && cfg.mapUrl.trim() !== '')
+                    ? cfg.mapUrl.trim()
+                    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cfg.venueAddress || cfg.venueName)}`;
+
+                venueCard.innerHTML = `
+                    <p class="font-serif font-bold text-2xl text-charcoal">${cfg.venueName}</p>
+                    ${cfg.venueAddress ? `<p class="text-lg text-charcoal">${cfg.venueAddress}</p>` : ''}
+                    ${cfg.parkingNote ? `<p class="text-base text-muted bg-ivory/80 p-3 rounded-xl">🚗 ${cfg.parkingNote}</p>` : ''}
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                        <a href="${navHref}" target="_blank" rel="noopener noreferrer"
+                           class="py-4 px-4 rounded-2xl bg-sage text-white font-bold text-lg shadow-md flex items-center justify-center gap-2">
+                            <i data-lucide="navigation" class="w-5 h-5"></i>
+                            <span>一鍵開啟 Google Maps 導航</span>
+                        </a>
+                        <button onclick="copyCurrentVenueAddress()" class="py-4 px-4 rounded-2xl bg-ivory border-2 border-sage text-charcoal font-bold text-lg flex items-center justify-center gap-2">
+                            <i data-lucide="copy" class="w-5 h-5 text-sageDark"></i>
+                            <span>複製地址</span>
+                        </button>
+                    </div>
+                `;
+            }
+            lucide.createIcons();
+        }
+
+        window.copyCurrentVenueAddress = function() {
+            const cfg = eventConfigs[activeSession];
+            const txt = `${cfg.venueName} ${cfg.venueAddress}`.trim();
+            const ta = document.createElement('textarea');
+            ta.value = txt;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('已複製會館地址！');
+        };
+
+        window.handleSecretTitleTap = function() {
+            secretTapCount++;
+            if (secretTapTimer) clearTimeout(secretTapTimer);
+
+            if (secretTapCount >= 5) {
+                secretTapCount = 0;
+                if (navigator.vibrate) navigator.vibrate(40);
+                openStaffPasswordModal();
+                return;
+            }
+
+            secretTapTimer = setTimeout(() => {
+                secretTapCount = 0;
+            }, 1500);
+        };
+
+        window.openStaffPasswordModal = function() {
+            document.getElementById('staff-pwd-modal').classList.remove('hidden');
+            document.getElementById('staff-pwd-field').value = '';
+            document.getElementById('staff-pwd-field').focus();
+        };
+
+        window.closeStaffPasswordModal = function() {
+            document.getElementById('staff-pwd-modal').classList.add('hidden');
+        };
+
+        window.handleStaffLogin = function(event) {
+            event.preventDefault();
+            const pwd = document.getElementById('staff-pwd-field').value.trim();
+            if (pwd === '0304' || pwd === '0307') {
+                staffLockedSession = pwd;
+                closeStaffPasswordModal();
+                document.getElementById('staff-backend-screen').classList.remove('hidden');
+
+                const pill = document.getElementById('staff-session-pill');
+                pill.textContent = eventConfigs[staffLockedSession].name;
+                pill.className = `px-3 py-1 rounded-lg text-white text-sm font-bold ${staffLockedSession === '0304' ? 'bg-rose' : 'bg-sage'}`;
+
+                applySessionFeatureVisibility();
+                switchBackendTab('cakes');
+                renderBackendCakeList();
+                updateSyncIndicator();
+                lucide.createIcons();
+                showToast(`已進入「${eventConfigs[staffLockedSession].name}」管理後台`);
+            } else {
+                showToast('密碼不正確，請重新確認');
+                document.getElementById('staff-pwd-field').value = '';
+            }
+        };
+
+        function applySessionFeatureVisibility() {
+            const cakeEnabled = Boolean(eventConfigs[staffLockedSession].enableCake);
+            document.getElementById('btab-cakes-label').textContent = cakeEnabled ? '1. 賓客與喜餅管理' : '1. 賓客座位速查';
+
+            if (cakeEnabled) {
+                document.getElementById('cake-stats-dashboard').classList.remove('hidden');
+                document.getElementById('walkin-cake-trigger-btn').classList.remove('hidden');
+                document.getElementById('cake-filter-pills').classList.remove('hidden');
+                document.getElementById('no-cake-notice-banner').classList.add('hidden');
+            } else {
+                document.getElementById('cake-stats-dashboard').classList.add('hidden');
+                document.getElementById('walkin-cake-trigger-btn').classList.add('hidden');
+                document.getElementById('cake-filter-pills').classList.add('hidden');
+                document.getElementById('no-cake-notice-banner').classList.remove('hidden');
+            }
+        }
+
+        window.closeStaffBackend = function() {
+            if (slotTimer) clearInterval(slotTimer);
+            document.getElementById('staff-backend-screen').classList.add('hidden');
+            refreshAllGuestUI();
+        };
+
+        window.saveOperatorName = function() {
+            const val = document.getElementById('operator-name-input').value.trim() || '招待人員';
+            localStorage.setItem('rjyc_staff_op', val);
+        };
+
+        window.switchBackendTab = function(tabName) {
+            ['cakes', 'excel', 'lottery', 'settings'].forEach(t => {
+                document.getElementById('bpanel-' + t).classList.add('hidden');
+                const btn = document.getElementById('btab-' + t);
+                btn.className = "py-3 px-2 rounded-xl font-bold text-base text-muted hover:text-charcoal flex items-center justify-center gap-1.5";
+            });
+            document.getElementById('bpanel-' + tabName).classList.remove('hidden');
+            const activeBtn = document.getElementById('btab-' + tabName);
+            activeBtn.className = "py-3 px-2 rounded-xl font-bold text-base bg-gold text-white shadow-sm flex items-center justify-center gap-1.5";
+
+            if (tabName === 'cakes') renderBackendCakeList();
+            if (tabName === 'lottery') updateLotteryStatusUI();
+            if (tabName === 'settings') loadSettingsEditorUI();
+        };
+
+        window.setCakeFilter = function(mode) {
+            cakeFilterMode = mode;
+            ['all', 'pending', 'collected'].forEach(m => {
+                const b = document.getElementById('cfilter-' + m);
+                b.className = (m === mode)
+                    ? "px-4 py-2 rounded-xl text-sm font-bold bg-charcoal text-white"
+                    : "px-4 py-2 rounded-xl text-sm font-bold bg-cream text-charcoal border border-gold/40";
+            });
+            renderBackendCakeList();
+        };
+
+        window.renderBackendCakeList = function() {
+            const cakeEnabled = Boolean(eventConfigs[staffLockedSession].enableCake);
+            const list = guestsData.filter(g => g.session === staffLockedSession);
+            const q = document.getElementById('backend-guest-search').value.trim().toLowerCase();
+
+            if (cakeEnabled) {
+                let totalW = 0, sentW = 0, totalC = 0, sentC = 0, pendingGroups = 0;
+                list.forEach(g => {
+                    const w = Number(g.western) || 0;
+                    const c = Number(g.chinese) || 0;
+                    if (!g.isShipped) {
+                        totalW += w;
+                        totalC += c;
+                        if (g.collected) {
+                            sentW += w;
+                            sentC += c;
+                        } else if (w > 0 || c > 0) {
+                            pendingGroups++;
+                        }
+                    }
+                });
+
+                document.getElementById('counter-western').textContent = `${sentW} / ${totalW}`;
+                document.getElementById('counter-chinese').textContent = `${sentC} / ${totalC}`;
+                document.getElementById('counter-pending').textContent = `${pendingGroups} 組`;
+            }
+
+            const filtered = list.filter(g => {
+                const matchQ = !q || g.name.toLowerCase().includes(q) || String(g.table).toLowerCase().includes(q);
+                if (!matchQ) return false;
+                if (!cakeEnabled) return true;
+                const hasCake = (Number(g.western) > 0 || Number(g.chinese) > 0);
+                if (cakeFilterMode === 'pending') return hasCake && !g.collected && !g.isShipped;
+                if (cakeFilterMode === 'collected') return g.collected || g.isShipped;
+                return true;
+            });
+
+            const container = document.getElementById('backend-cake-list');
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="bg-ivory rounded-3xl p-8 text-center text-muted border border-gold/40">沒有符合條件的賓客紀錄</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(g => {
+                const hasCake = (Number(g.western) > 0 || Number(g.chinese) > 0);
+
+                if (!cakeEnabled) {
+                    return `
+                        <div class="bg-ivory rounded-2xl p-4 sm:p-5 border border-gold/50 shadow-sm flex items-center justify-between gap-4">
+                            <div class="space-y-1">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="font-serif font-bold text-2xl text-charcoal">${g.name}</span>
+                                    ${g.isVeg ? `<span class="text-xs px-2.5 py-1 rounded-full bg-sage text-white font-bold">🥬 素食套餐</span>` : ''}
+                                </div>
+                                ${g.note ? `<p class="text-sm text-muted">備註：${g.note}</p>` : ''}
+                            </div>
+                            <div class="text-right shrink-0">
+                                <span class="text-xs text-muted block">安排桌次</span>
+                                <span class="font-serif font-black text-2xl text-roseDark">${g.table || '未排桌'}</span>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="bg-ivory rounded-2xl p-4 sm:p-5 border-2 ${g.collected ? 'border-sage bg-sageLight/30' : 'border-gold/50'} shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="space-y-2">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-serif font-bold text-2xl text-charcoal">${g.name}</span>
+                                <span class="text-sm px-2.5 py-0.5 rounded-lg bg-cream border border-gold/50 font-bold text-muted">${g.table || '現場臨時'}</span>
+                                ${g.isVeg ? `<span class="text-xs px-2.5 py-1 rounded-full bg-sage text-white font-bold">🥬 素食</span>` : ''}
+                                ${g.isShipped ? `<span class="text-xs px-2.5 py-1 rounded-full bg-gold text-white font-bold">📦 已寄送</span>` : ''}
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-4 text-base font-bold">
+                                <div class="flex items-center gap-1.5 bg-cream px-2.5 py-1 rounded-xl border border-gold/40">
+                                    <span class="text-roseDark">🍰 西式：</span>
+                                    <button onclick="adjustCakeCount('${g.id}', 'western', -1)" class="w-7 h-7 rounded-lg bg-ivory border border-gold/50 text-charcoal font-black">-</button>
+                                    <span class="w-6 text-center text-lg">${g.western || 0}</span>
+                                    <button onclick="adjustCakeCount('${g.id}', 'western', 1)" class="w-7 h-7 rounded-lg bg-ivory border border-gold/50 text-charcoal font-black">+</button>
+                                </div>
+
+                                <div class="flex items-center gap-1.5 bg-cream px-2.5 py-1 rounded-xl border border-gold/40">
+                                    <span class="text-goldDark">🥮 中式：</span>
+                                    <button onclick="adjustCakeCount('${g.id}', 'chinese', -1)" class="w-7 h-7 rounded-lg bg-ivory border border-gold/50 text-charcoal font-black">-</button>
+                                    <span class="w-6 text-center text-lg">${g.chinese || 0}</span>
+                                    <button onclick="adjustCakeCount('${g.id}', 'chinese', 1)" class="w-7 h-7 rounded-lg bg-ivory border border-gold/50 text-charcoal font-black">+</button>
+                                </div>
+                            </div>
+
+                            ${g.note ? `<p class="text-xs text-muted">備註：${g.note}</p>` : ''}
+                            ${g.collected ? `<p class="text-xs font-bold text-sageDark">✔ 已核銷：${g.collectedBy} (${g.collectedAt})</p>` : ''}
+                        </div>
+
+                        <div class="shrink-0">
+                            ${g.isShipped ? `
+                                <span class="inline-block px-4 py-2.5 rounded-xl bg-gold/20 text-goldDark text-sm font-bold">📦 已提前宅配寄送</span>
+                            ` : !hasCake ? `
+                                <span class="inline-block px-4 py-2.5 rounded-xl bg-cream text-muted text-sm font-bold">無喜餅配額</span>
+                            ` : g.collected ? `
+                                <button onclick="toggleCakeCollection('${g.id}', false)" class="w-full sm:w-auto px-4 py-3 rounded-xl bg-ivory border-2 border-sage text-sageDark font-bold text-base hover:bg-sageLight/50">
+                                    已領取（可撤銷）
+                                </button>
+                            ` : `
+                                <button onclick="toggleCakeCollection('${g.id}', true)" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-rose text-white font-bold text-lg shadow-md hover:opacity-95 active:scale-95">
+                                    確認發放
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.adjustCakeCount = async function(guestId, field, delta) {
+            const idx = guestsData.findIndex(g => g.id === guestId);
+            if (idx === -1) return;
+            const currentVal = Number(guestsData[idx][field]) || 0;
+            guestsData[idx][field] = Math.max(0, currentVal + delta);
+            saveGuestsLocal();
+            renderBackendCakeList();
+            syncSingleGuestToCloud(guestsData[idx]);
+        };
+
+        window.toggleCakeCollection = async function(guestId, status) {
+            const idx = guestsData.findIndex(g => g.id === guestId);
+            if (idx === -1) return;
+            const op = document.getElementById('operator-name-input').value.trim() || '招待人員';
+            const now = new Date();
+            const tStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            guestsData[idx].collected = status;
+            guestsData[idx].collectedBy = status ? op : '';
+            guestsData[idx].collectedAt = status ? tStr : '';
+
+            saveGuestsLocal();
+            renderBackendCakeList();
+            showToast(status ? `✔ 已核銷「${guestsData[idx].name}」喜餅發放` : `已撤銷「${guestsData[idx].name}」領取狀態`);
+            syncSingleGuestToCloud(guestsData[idx]);
+        };
+
+        async function syncSingleGuestToCloud(guestObj) {
+            if (db && currentUser && navigator.onLine) {
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'guests_v5', guestObj.id), guestObj, { merge: true });
+                } catch (e) {
+                    pushOfflineQueue({ type: 'UPSERT_GUEST', id: guestObj.id, payload: guestObj });
+                }
+            } else {
+                pushOfflineQueue({ type: 'UPSERT_GUEST', id: guestObj.id, payload: guestObj });
+            }
+        }
+
+        window.openWalkInModal = function() {
+            document.getElementById('walkin-cake-modal').classList.remove('hidden');
+            document.getElementById('walkin-name').value = '';
+            document.getElementById('walkin-western').value = 1;
+            document.getElementById('walkin-chinese').value = 0;
+            document.getElementById('walkin-note').value = '現場臨時補發';
+        };
+
+        window.closeWalkInModal = function() {
+            document.getElementById('walkin-cake-modal').classList.add('hidden');
+        };
+
+        window.submitWalkInCake = function(event) {
+            event.preventDefault();
+            const name = document.getElementById('walkin-name').value.trim();
+            const western = parseInt(document.getElementById('walkin-western').value) || 0;
+            const chinese = parseInt(document.getElementById('walkin-chinese').value) || 0;
+            const note = document.getElementById('walkin-note').value.trim();
+            const op = document.getElementById('operator-name-input').value.trim() || '招待人員';
+            const now = new Date();
+            const tStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            const newGuest = {
+                id: `walkin_${staffLockedSession}_${Date.now()}`,
+                session: staffLockedSession,
+                name,
+                table: "臨時補登",
+                western,
+                chinese,
+                isVeg: false,
+                isShipped: false,
+                customEscort: "",
+                note,
+                collected: true,
+                collectedBy: op,
+                collectedAt: tStr
+            };
+
+            guestsData.unshift(newGuest);
+            saveGuestsLocal();
+            syncSingleGuestToCloud(newGuest);
+            closeWalkInModal();
+            renderBackendCakeList();
+            showToast(`✔ 已完成「${name}」臨時發餅補登！`);
+        };
+
+        window.downloadGuestTemplate = function() {
+            const rows = [
+                { "場次(0304/0307)": "0304", "姓名": "陳大文", "桌號": "第 3 桌", "西式喜餅": 0, "中式大餅": 0, "備註(素食/已寄送)": "", "指定招待": "" },
+                { "場次(0304/0307)": "0304", "姓名": "陳志明", "桌號": "第 3 桌", "西式喜餅": 0, "中式大餅": 0, "備註(素食/已寄送)": "素食", "指定招待": "" },
+                { "場次(0304/0307)": "0307", "姓名": "林美玲", "桌號": "第 1 桌", "西式喜餅": 1, "中式大餅": 1, "備註(素食/已寄送)": "", "指定招待": "" },
+                { "場次(0304/0307)": "0307", "姓名": "黃俊傑", "桌號": "第 5 桌", "西式喜餅": 1, "中式大餅": 0, "備註(素食/已寄送)": "素食", "指定招待": "" },
+                { "場次(0304/0307)": "0307", "姓名": "張惠妹", "桌號": "第 1 桌", "西式喜餅": 1, "中式大餅": 1, "備註(素食/已寄送)": "已寄送", "指定招待": "" }
+            ];
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "賓客喜餅名冊");
+            XLSX.writeFile(wb, "RJ_YC_好世宸雙_賓客名冊標準範本.xlsx");
+            showToast('已下載標準名冊範本 (.xlsx)！');
+        };
+
+        window.processExcelUpload = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+                    const rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
+                    if (rows.length === 0) {
+                        showToast('檔案內容為空');
+                        return;
+                    }
+
+                    const parsed = rows.map((r, i) => {
+                        const rawSession = String(r['場次(0304/0307)'] || r['場次'] || staffLockedSession);
+                        const sessionCode = rawSession.includes('0307') ? '0307' : '0304';
+                        const noteStr = String(r['備註(素食/已寄送)'] || r['備註'] || '').trim();
+                        const isVeg = noteStr.includes('素') || String(r['素食(是/否)'] || '').includes('是');
+                        const isShipped = noteStr.includes('已寄送') || noteStr.includes('宅配') || String(r['已寄送(是/否)'] || '').includes('是');
+
+                        return {
+                            id: `imp_${sessionCode}_${i}_${Date.now()}`,
+                            session: sessionCode,
+                            name: String(r['姓名'] || `貴賓${i + 1}`).trim(),
+                            table: String(r['桌號'] || '未排桌').trim(),
+                            western: parseInt(r['西式喜餅'] || r['西式喜餅份數'] || 0) || 0,
+                            chinese: parseInt(r['中式大餅'] || r['中式大餅份數'] || 0) || 0,
+                            isVeg,
+                            isShipped,
+                            customEscort: String(r['指定招待'] || r['指定招待(選填)'] || '').trim(),
+                            note: noteStr,
+                            collected: isShipped,
+                            collectedBy: isShipped ? '已寄送' : '',
+                            collectedAt: isShipped ? '已寄送' : ''
+                        };
+                    });
+
+                    guestsData = parsed;
+                    saveGuestsLocal();
+                    if (db && currentUser && navigator.onLine) {
+                        const guestsCol = collection(db, 'artifacts', appId, 'public', 'data', 'guests_v5');
+                        const oldSnap = await getDocs(guestsCol);
+                        const batch = writeBatch(db);
+                        oldSnap.forEach(d => batch.delete(d.ref));
+                        parsed.forEach(item => {
+                            batch.set(doc(db, 'artifacts', appId, 'public', 'data', 'guests_v5', item.id), item);
+                        });
+                        await batch.commit();
+                    }
+
+                    switchBackendTab('cakes');
+                    showToast(`🎉 成功匯入 ${parsed.length} 筆賓客名冊！`);
+                } catch (err) {
+                    console.error(err);
+                    showToast('解析檔案失敗，請確認使用標準範本');
+                }
+                event.target.value = '';
+            };
+            reader.readAsArrayBuffer(file);
+        };
+
+        window.exportFullExcelReport = function() {
+            const cakeRows = guestsData.filter(g => g.session === staffLockedSession).map(g => ({
+                "場次": g.session,
+                "姓名": g.name,
+                "桌號": g.table,
+                "西式喜餅(盒)": g.western,
+                "中式大餅(盒)": g.chinese,
+                "素食": g.isVeg ? "是" : "否",
+                "已寄送": g.isShipped ? "是" : "否",
+                "領取狀態": g.collected ? "已領取" : "未領取",
+                "核銷人員": g.collectedBy,
+                "核銷時間": g.collectedAt,
+                "備註": g.note
+            }));
+
+            const wishRows = wishesData.filter(w => w.session === staffLockedSession).map(w => ({
+                "場次": w.session,
+                "抽獎券編號": `NO. ${w.ticketNo}`,
+                "賓客姓名": w.name,
+                "祝福留言內容": w.message,
+                "是否附照片": w.photo ? "有附照片" : "純文字"
+            }));
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(cakeRows), "喜餅核銷對帳表");
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(wishRows), "賓客祝福留言錄");
+            XLSX.writeFile(wb, `RJ_YC_${staffLockedSession}_婚宴對帳與祝福總表.xlsx`);
+            showToast('已匯出完整 Excel 總表！');
+        };
+
+        window.downloadPhotosZip = async function() {
+            const sessionWishes = wishesData.filter(w => w.session === staffLockedSession && w.photo);
+            if (sessionWishes.length === 0) {
+                showToast('目前本場次尚無賓客上傳照片可打包');
+                return;
+            }
+
+            showToast('正在打包賓客照片為 ZIP 壓縮檔，請稍候...');
+            const zip = new JSZip();
+            const folder = zip.folder(`RJ_YC_${staffLockedSession}_賓客祝福美照`);
+
+            for (let i = 0; i < sessionWishes.length; i++) {
+                const item = sessionWishes[i];
+                const safeName = `${item.ticketNo}_${item.name.replace(/[\\/:*?"<>|]/g, '')}.jpg`;
+                if (item.photo.startsWith('data:image')) {
+                    const base64Data = item.photo.split(',')[1];
+                    folder.file(safeName, base64Data, { base64: true });
+                }
+            }
+
+            const content = await zip.generateAsync({ type: "blob" });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(content);
+            link.download = `RJ_YC_${staffLockedSession}_賓客照片包.zip`;
+            link.click();
+            showToast('🎉 賓客照片 ZIP 壓縮檔下載完成！');
+        };
+
+        window.openPrintableMemoryBook = function() {
+            const list = wishesData.filter(w => w.session === staffLockedSession);
+            document.getElementById('memory-book-subtitle').textContent = `${eventConfigs[staffLockedSession].name}・共收錄 ${list.length} 份珍貴祝福`;
+
+            const grid = document.getElementById('memory-book-grid');
+            if (list.length === 0) {
+                grid.innerHTML = `<p class="col-span-2 text-center text-muted py-12">尚無祝福紀錄</p>`;
+            } else {
+                grid.innerHTML = list.map(w => `
+                    <div class="bg-white p-5 rounded-2xl border-2 border-gold/50 shadow-sm space-y-3 break-inside-avoid">
+                        ${w.photo ? `<div class="aspect-[4/3] rounded-xl overflow-hidden bg-cream"><img src="${w.photo}" class="w-full h-full object-cover"></div>` : ''}
+                        <div class="flex items-center justify-between border-b border-gold/30 pb-2">
+                            <span class="font-serif font-bold text-xl text-charcoal">${w.name}</span>
+                            <span class="font-mono text-xs font-bold text-goldDark">NO. ${w.ticketNo}</span>
+                        </div>
+                        <p class="text-charcoal text-base leading-relaxed">「${w.message}」</p>
+                    </div>
+                `).join('');
+            }
+            document.getElementById('printable-memory-book').classList.remove('hidden');
+            lucide.createIcons();
+        };
+
+        window.closePrintableMemoryBook = function() {
+            document.getElementById('printable-memory-book').classList.add('hidden');
+        };
+
+        window.clearDemoDataForSession = function() {
+            wishesData = wishesData.filter(w => w.session !== staffLockedSession);
+            wonRecords[staffLockedSession] = [];
+            localStorage.removeItem(`rjyc_ticket_${staffLockedSession}`);
+            saveWishesLocal();
+            renderWishesFeed();
+            updateLotteryStatusUI();
+            showToast(`✔ 已清空「${eventConfigs[staffLockedSession].name}」的測試祝福與抽獎紀錄！`);
+        };
+
+        window.toggleLotteryFullscreen = function() {
+            const el = document.getElementById('bpanel-lottery');
+            if (!document.fullscreenElement) {
+                if (el.requestFullscreen) el.requestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+            }
+        };
+
+        window.setLotterySource = function(mode) {
+            lotterySourceMode = mode;
+            const bW = document.getElementById('lsrc-wishes');
+            const bG = document.getElementById('lsrc-guests');
+            if (mode === 'wishes') {
+                bW.className = "py-2 px-3 rounded-xl text-sm font-bold bg-gold text-white shadow-sm";
+                bG.className = "py-2 px-3 rounded-xl text-sm font-bold bg-ivory text-charcoal border border-gold/40";
+            } else {
+                bG.className = "py-2 px-3 rounded-xl text-sm font-bold bg-gold text-white shadow-sm";
+                bW.className = "py-2 px-3 rounded-xl text-sm font-bold bg-ivory text-charcoal border border-gold/40";
+            }
+            updateLotteryStatusUI();
+        };
+
+        function getActiveLotteryCandidates() {
+            const exclude = document.getElementById('lottery-exclude-winners').checked;
+            const pastIds = (wonRecords[staffLockedSession] || []).map(x => x.id);
+
+            if (lotterySourceMode === 'wishes') {
+                return wishesData
+                    .filter(w => w.session === staffLockedSession && (!exclude || !pastIds.includes(w.id)))
+                    .map(w => ({ id: w.id, badge: `抽獎券 NO. ${w.ticketNo}`, name: w.name, desc: `「${w.message}」`, photo: w.photo || '' }));
+            } else {
+                return guestsData
+                    .filter(g => g.session === staffLockedSession && (!exclude || !pastIds.includes(g.id)))
+                    .map(g => ({ id: g.id, badge: g.table || '貴賓席', name: g.name, desc: `${eventConfigs[staffLockedSession].name}・出席貴賓`, photo: '' }));
+            }
+        }
+
+        function updateLotteryStatusUI() {
+            document.getElementById('stage-lottery-badge').textContent = `${eventConfigs[staffLockedSession].name}・大螢幕抽獎機`;
+            const pool = getActiveLotteryCandidates();
+            document.getElementById('lottery-pool-status').textContent = `目前抽獎池共有 ${pool.length} 位可抽獎賓客`;
+
+            const history = wonRecords[staffLockedSession] || [];
+            const histBox = document.getElementById('stage-winners-history');
+            if (history.length > 0) {
+                histBox.classList.remove('hidden');
+                document.getElementById('stage-winners-chips').innerHTML = history.map(h =>
+                    `<span class="px-3 py-1 rounded-full bg-gold text-white text-sm font-bold">${h.badge} ${h.name}</span>`
+                ).join('');
+            } else {
+                histBox.classList.add('hidden');
+            }
+        }
+
+        window.toggleStageSlotMachine = function() {
+            const btn = document.getElementById('stage-slot-btn');
+            const frame = document.getElementById('stage-slot-frame');
+
+            if (slotTimer) {
+                clearInterval(slotTimer);
+                slotTimer = null;
+                frame.classList.remove('slot-active', 'border-rose');
+                frame.classList.add('border-gold');
+
+                btn.className = "w-full py-5 rounded-2xl bg-rose text-white font-serif font-bold text-2xl shadow-xl hover:opacity-95 active:scale-95 transition-all flex items-center justify-center gap-3";
+                btn.innerHTML = `<span>🎲 繼續抽出下一位！</span>`;
+
+                if (currentCandidate) {
+                    if (!wonRecords[staffLockedSession]) wonRecords[staffLockedSession] = [];
+                    if (!wonRecords[staffLockedSession].some(x => x.id === currentCandidate.id)) {
+                        wonRecords[staffLockedSession].push(currentCandidate);
+                    }
+                    updateLotteryStatusUI();
+                    if (typeof confetti === 'function') {
+                        confetti({ particleCount: 130, spread: 85, origin: { y: 0.6 } });
+                    }
+                    showToast(`🎉 恭喜 ${currentCandidate.name} 中獎！`);
+                }
+                return;
+            }
+
+            const pool = getActiveLotteryCandidates();
+            if (pool.length === 0) {
+                showToast('抽獎池目前無符合賓客，可切換至「匯入賓客名單(保底模式)」或取消排除已中獎者！');
+                return;
+            }
+
+            frame.classList.add('slot-active', 'border-rose');
+            btn.className = "w-full py-5 rounded-2xl bg-gold text-white font-serif font-bold text-2xl shadow-xl animate-pulse flex items-center justify-center gap-3";
+            btn.innerHTML = `<span>🛑 停止並開獎！</span>`;
+
+            slotTimer = setInterval(() => {
+                const pick = pool[Math.floor(Math.random() * pool.length)];
+                currentCandidate = pick;
+                document.getElementById('stage-slot-ticket').textContent = pick.badge;
+                document.getElementById('stage-slot-name').textContent = pick.name;
+                document.getElementById('stage-slot-desc').textContent = pick.desc;
+
+                const pBox = document.getElementById('stage-slot-photo-box');
+                if (pick.photo) {
+                    pBox.classList.remove('hidden');
+                    document.getElementById('stage-slot-photo').src = pick.photo;
+                } else {
+                    pBox.classList.add('hidden');
+                }
+            }, 80);
+        };
+
+        function loadSettingsEditorUI() {
+            const cfg = eventConfigs[staffLockedSession];
+            document.getElementById('settings-session-title').textContent = cfg.name;
+            document.getElementById('toggle-session-lottery-feature').checked = Boolean(cfg.enableLottery);
+            document.getElementById('toggle-session-cake-feature').checked = Boolean(cfg.enableCake);
+
+            document.getElementById('edit-venue-name').value = cfg.venueName || '';
+            document.getElementById('edit-venue-address').value = cfg.venueAddress || '';
+            document.getElementById('edit-venue-mapurl').value = cfg.mapUrl || '';
+            document.getElementById('edit-time-welcome').value = cfg.welcomeTime || '11:30';
+            document.getElementById('edit-time-start').value = cfg.startTime || '12:00';
+            document.getElementById('edit-time-end').value = cfg.endTime || '14:15';
+            document.getElementById('edit-parking-note').value = cfg.parkingNote || '';
+            document.getElementById('edit-mid-caption').value = pageDecorations.midCaption || '';
+
+            updateSyncIndicator();
+            renderEscortZonesEditor();
+            renderDecoPhotosManager();
+        }
+
+        window.toggleLotteryFeatureForSession = async function() {
+            const checked = document.getElementById('toggle-session-lottery-feature').checked;
+            eventConfigs[staffLockedSession].enableLottery = checked;
+            saveConfigsLocal();
+            await pushSettingsToCloud();
+            showToast(checked ? '🎁 已開放【現場照片與抽獎】活動！' : '已隱藏抽獎功能（保留婚前驚喜）');
+        };
+
+        window.toggleCakeFeatureForSession = async function() {
+            const checked = document.getElementById('toggle-session-cake-feature').checked;
+            eventConfigs[staffLockedSession].enableCake = checked;
+            saveConfigsLocal();
+            applySessionFeatureVisibility();
+            await pushSettingsToCloud();
+            showToast(checked ? '✔ 已開啟本場次喜餅發放功能' : '已關閉本場次喜餅發放功能（聚焦座位速查）');
+        };
+
+        window.copySessionShareUrl = function(sessionCode) {
+            const baseUrl = window.location.origin + window.location.pathname;
+            const urlObj = new URL(baseUrl);
+            urlObj.searchParams.set('s', sessionCode);
+            copyTextToClipboard(urlObj.toString());
+            showToast(`✔ 已複製「${eventConfigs[sessionCode].name}」專屬網址！`);
+        };
+
+        function copyTextToClipboard(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+        }
+
+        window.saveEventVenueSettings = async function() {
+            const cfg = eventConfigs[staffLockedSession];
+            cfg.venueName = document.getElementById('edit-venue-name').value.trim();
+            cfg.venueAddress = document.getElementById('edit-venue-address').value.trim();
+            cfg.mapUrl = document.getElementById('edit-venue-mapurl').value.trim();
+            cfg.welcomeTime = document.getElementById('edit-time-welcome').value.trim();
+            cfg.startTime = document.getElementById('edit-time-start').value.trim();
+            cfg.endTime = document.getElementById('edit-time-end').value.trim();
+            cfg.parkingNote = document.getElementById('edit-parking-note').value.trim();
+
+            saveConfigsLocal();
+            await pushSettingsToCloud();
+            showToast('✔ 場地與時間設定已更新！');
+        };
+
+        function renderEscortZonesEditor() {
+            const zones = eventConfigs[staffLockedSession].escortZones || [];
+            const container = document.getElementById('escort-zones-editor');
+            if (zones.length === 0) {
+                container.innerHTML = `<p class="text-sm text-muted bg-cream p-3 rounded-xl border border-dashed border-gold/50">目前未設定任何帶位招待（賓客端將自動隱藏招待欄位）。點擊右上角「+ 新增分區」即可設定。</p>`;
+                return;
+            }
+            container.innerHTML = zones.map((z, idx) => `
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-cream p-3 rounded-xl border border-gold/40 items-center">
+                    <input type="text" value="${z.range}" placeholder="桌號範圍(如: 1~6桌)" onchange="updateEscortZoneField(${idx}, 'range', this.value)"
+                           class="sm:col-span-3 px-3 py-2 rounded-lg bg-ivory border border-gold/40 text-sm font-bold">
+                    <input type="text" value="${z.escortName}" placeholder="招待姓名(如: 陳大明)" onchange="updateEscortZoneField(${idx}, 'escortName', this.value)"
+                           class="sm:col-span-4 px-3 py-2 rounded-lg bg-ivory border border-gold/40 text-sm font-bold">
+                    <input type="text" value="${z.feature}" placeholder="特徵位置(如: 穿深藍西裝)" onchange="updateEscortZoneField(${idx}, 'feature', this.value)"
+                           class="sm:col-span-4 px-3 py-2 rounded-lg bg-ivory border border-gold/40 text-sm">
+                    <button onclick="removeEscortZoneRow(${idx})" class="sm:col-span-1 py-2 text-roseDark hover:text-charcoal font-bold text-sm text-center">刪除</button>
+                </div>
+            `).join('');
+        }
+
+        window.addEscortZoneRow = function() {
+            if (!eventConfigs[staffLockedSession].escortZones) eventConfigs[staffLockedSession].escortZones = [];
+            eventConfigs[staffLockedSession].escortZones.push({ range: "", escortName: "", feature: "" });
+            renderEscortZonesEditor();
+        };
+
+        window.updateEscortZoneField = function(idx, key, val) {
+            eventConfigs[staffLockedSession].escortZones[idx][key] = val;
+        };
+
+        window.removeEscortZoneRow = function(idx) {
+            eventConfigs[staffLockedSession].escortZones.splice(idx, 1);
+            renderEscortZonesEditor();
+        };
+
+        window.saveEscortZones = async function() {
+            eventConfigs[staffLockedSession].escortZones = (eventConfigs[staffLockedSession].escortZones || [])
+                .filter(z => z.escortName && z.escortName.trim() !== '');
+            saveConfigsLocal();
+            renderEscortZonesEditor();
+            await pushSettingsToCloud();
+            showToast('✔ 分區帶位招待設定已儲存！');
+        };
+
+        function renderDecoPhotosManager() {
+            const heroBox = document.getElementById('deco-preview-hero');
+            heroBox.innerHTML = pageDecorations.heroBg
+                ? `<img src="${pageDecorations.heroBg}" class="w-full h-full object-cover">`
+                : `<span>尚未設定背景圖</span>`;
+
+            const archBox = document.getElementById('deco-preview-arch');
+            archBox.innerHTML = pageDecorations.archPhoto
+                ? `<img src="${pageDecorations.archPhoto}" class="w-full h-full object-cover">`
+                : `<span>使用預設雙環插畫</span>`;
+
+            const midBox = document.getElementById('deco-preview-mid');
+            midBox.innerHTML = pageDecorations.midPhoto
+                ? `<img src="${pageDecorations.midPhoto}" class="w-full h-full object-cover">`
+                : `<span>使用預設愛心插畫</span>`;
+        }
+
+        window.handleDecoPhotoUpload = function(event, slotKey) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = async function() {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 900;
+                    const scale = Math.min(1, maxW / img.width);
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                    if (slotKey === 'hero') pageDecorations.heroBg = dataUrl;
+                    if (slotKey === 'arch') pageDecorations.archPhoto = dataUrl;
+                    if (slotKey === 'mid') pageDecorations.midPhoto = dataUrl;
+
+                    saveConfigsLocal();
+                    renderDecoPhotosManager();
+                    await pushSettingsToCloud();
+                    showToast('✔ 頁面裝飾婚紗照已更新！');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        };
+
+        window.clearDecoPhoto = async function(slotKey) {
+            if (slotKey === 'hero') pageDecorations.heroBg = "";
+            if (slotKey === 'arch') pageDecorations.archPhoto = "";
+            if (slotKey === 'mid') pageDecorations.midPhoto = "";
+
+            saveConfigsLocal();
+            renderDecoPhotosManager();
+            await pushSettingsToCloud();
+            showToast('已恢復為預設典雅插畫');
+        };
+
+        window.saveMidPolaroidCaption = async function() {
+            pageDecorations.midCaption = document.getElementById('edit-mid-caption').value.trim() || defaultDecorations.midCaption;
+            saveConfigsLocal();
+            await pushSettingsToCloud();
+            showToast('✔ 中段拍立得短句已儲存！');
+        };
+
+        async function pushSettingsToCloud() {
+            if (db && currentUser && navigator.onLine) {
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings_v5', 'main'), {
+                        eventConfigs,
+                        pageDecorations
+                    }, { merge: true });
+                } catch (e) {
+                    console.warn("設定同步雲端失敗:", e);
+                }
+            }
+        }
+
+        window.showToast = function(msg) {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-msg').textContent = msg;
+            box.classList.remove('opacity-0', '-translate-y-2');
+            box.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                box.classList.remove('opacity-100', 'translate-y-0');
+                box.classList.add('opacity-0', '-translate-y-2');
+            }, 3000);
+        };
+
+        window.addEventListener('DOMContentLoaded', bootSystem);
+    </script>
+</body>
+</html>
