@@ -77,7 +77,7 @@
             background-image:
                 linear-gradient(to right, rgba(200, 169, 126, 0.24) 1px, transparent 1px),
                 linear-gradient(to bottom, rgba(200, 169, 126, 0.24) 1px, transparent 1px);
-            background-size: 5% 5%;
+            background-size: 3% 3%;
         }
         #bpanel-lottery:fullscreen {
             background-color: #FDFBF7;
@@ -899,42 +899,24 @@
                         </div>
                     </div>
 
-                    <!-- 畫布寬高調整列（與前台宴會廳桌位示意圖大小同步） -->
-                    <div class="bg-cream rounded-2xl p-3.5 border border-gold/40 space-y-3">
-                        <p class="text-xs text-muted">調整後會即時同步前台「宴會廳桌位示意圖」寬度與高度，確保後台編輯與前台呈現大小完全一致：</p>
-
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <!-- 畫布高度調整列（與前台宴會廳桌位示意圖高度同步） -->
+                    <div class="bg-cream rounded-2xl p-3.5 border border-gold/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="space-y-0.5">
                             <div class="text-xs sm:text-sm font-bold text-charcoal flex items-center gap-2">
-                                <span>↔️ 畫布寬度調整</span>
-                                <span id="hall-map-width-label" class="px-2.5 py-0.5 rounded-full bg-ivory border border-gold/50 text-goldDark font-mono text-xs">100 %</span>
-                            </div>
-                            <div class="flex items-center gap-2">
-                                <button type="button" onclick="stepHallMapWidth(-5)" class="px-2.5 py-1.5 rounded-lg bg-ivory border border-gold/50 text-xs font-bold text-charcoal hover:bg-roseLight">-5%</button>
-                                <input type="range" id="hall-map-width-range" min="35" max="100" step="1" value="100"
-                                       oninput="setHallMapWidth(this.value)"
-                                       class="w-32 sm:w-40 accent-rose cursor-pointer">
-                                <button type="button" onclick="stepHallMapWidth(5)" class="px-2.5 py-1.5 rounded-lg bg-ivory border border-gold/50 text-xs font-bold text-charcoal hover:bg-roseLight">+5%</button>
-                                <input type="number" id="hall-map-width-input" min="35" max="100" step="1" value="100"
-                                       onchange="setHallMapWidth(this.value)"
-                                       class="w-20 px-2 py-1.5 rounded-lg bg-ivory border border-gold/50 text-xs font-mono font-bold text-center text-charcoal">
-                            </div>
-                        </div>
-
-                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-gold/25">
-                            <div class="text-xs sm:text-sm font-bold text-charcoal flex items-center gap-2">
-                                <span>↕️ 畫布高度調整</span>
+                                <span>📐 畫布高度調整</span>
                                 <span id="hall-map-height-label" class="px-2.5 py-0.5 rounded-full bg-ivory border border-gold/50 text-goldDark font-mono text-xs">440 px</span>
                             </div>
-                            <div class="flex items-center gap-2">
-                                <button type="button" onclick="stepHallMapHeight(-20)" class="px-2.5 py-1.5 rounded-lg bg-ivory border border-gold/50 text-xs font-bold text-charcoal hover:bg-roseLight">-20</button>
-                                <input type="range" id="hall-map-height-range" min="260" max="900" step="10" value="440"
-                                       oninput="setHallMapHeight(this.value)"
-                                       class="w-32 sm:w-40 accent-rose cursor-pointer">
-                                <button type="button" onclick="stepHallMapHeight(20)" class="px-2.5 py-1.5 rounded-lg bg-ivory border border-gold/50 text-xs font-bold text-charcoal hover:bg-roseLight">+20</button>
-                                <input type="number" id="hall-map-height-input" min="260" max="900" step="10" value="440"
-                                       onchange="setHallMapHeight(this.value)"
-                                       class="w-20 px-2 py-1.5 rounded-lg bg-ivory border border-gold/50 text-xs font-mono font-bold text-center text-charcoal">
-                            </div>
+                            <p class="text-xs text-muted">調整後會即時同步前台「宴會廳桌位示意圖」高度（260px ～ 900px）</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="stepHallMapHeight(-20)" class="px-2.5 py-1.5 rounded-lg bg-ivory border border-gold/50 text-xs font-bold text-charcoal hover:bg-roseLight">-20</button>
+                            <input type="range" id="hall-map-height-range" min="260" max="900" step="10" value="440"
+                                   oninput="setHallMapHeight(this.value)"
+                                   class="w-32 sm:w-40 accent-rose cursor-pointer">
+                            <button type="button" onclick="stepHallMapHeight(20)" class="px-2.5 py-1.5 rounded-lg bg-ivory border border-gold/50 text-xs font-bold text-charcoal hover:bg-roseLight">+20</button>
+                            <input type="number" id="hall-map-height-input" min="260" max="900" step="10" value="440"
+                                   onchange="setHallMapHeight(this.value)"
+                                   class="w-20 px-2 py-1.5 rounded-lg bg-ivory border border-gold/50 text-xs font-mono font-bold text-center text-charcoal">
                         </div>
                     </div>
 
@@ -944,7 +926,7 @@
                             <span>💡 提示：拖拉移動位置；<strong>點兩下桌位</strong>可直接修改名稱（或於下方編輯），完成後記得按儲存</span>
                             <span id="hall-map-count-badge" class="font-bold text-goldDark">共 0 桌</span>
                         </div>
-                        <div id="hall-map-drag-canvas" style="width: 100%; height: 440px;" class="relative mx-auto bg-cream hall-grid-bg rounded-2xl border-2 border-dashed border-gold/60 overflow-hidden select-none touch-none shadow-inner transition-[width,height] duration-150">
+                        <div id="hall-map-drag-canvas" style="height: 440px;" class="relative w-full bg-cream hall-grid-bg rounded-2xl border-2 border-dashed border-gold/60 overflow-hidden select-none touch-none shadow-inner">
                             <!-- 舞台固定參考標示 -->
                             <div class="absolute top-3 left-1/2 -translate-x-1/2 w-3/5 py-2 bg-gold text-white text-center rounded-xl font-serif font-bold text-sm sm:text-base shadow-sm pointer-events-none z-0">
                                 ✨ 幸福主舞台 ✨
@@ -1154,7 +1136,6 @@
                 endTime: "14:15",
                 parkingNote: "詳細交通與停車資訊將於場地確認後更新",
                 escortZones: [],
-                hallMapWidth: 100,
                 hallMapHeight: 440,
                 hallMap: JSON.parse(JSON.stringify(defaultHallMapLayout))
             },
@@ -1172,7 +1153,6 @@
                 endTime: "14:15",
                 parkingNote: "詳細交通與停車資訊將於場地確認後更新",
                 escortZones: [],
-                hallMapWidth: 100,
                 hallMapHeight: 440,
                 hallMap: JSON.parse(JSON.stringify(defaultHallMapLayout))
             }
@@ -1276,12 +1256,6 @@
             return list;
         }
 
-        function getSessionHallMapWidth(sessionCode) {
-            const val = Number(eventConfigs[sessionCode]?.hallMapWidth);
-            if (!Number.isFinite(val)) return 100;
-            return Math.max(35, Math.min(100, Math.round(val)));
-        }
-
         function getSessionHallMapHeight(sessionCode) {
             const val = Number(eventConfigs[sessionCode]?.hallMapHeight);
             if (!Number.isFinite(val)) return 440;
@@ -1292,7 +1266,6 @@
             const container = document.getElementById('dynamic-hall-map-container');
             if (!container) return;
             const list = ensureHallMapArray(activeSession);
-            const mapWidth = getSessionHallMapWidth(activeSession);
             const mapHeight = getSessionHallMapHeight(activeSession);
 
             const nodesHtml = list.map(item => {
@@ -1303,15 +1276,15 @@
                 return `
                     <div id="map-node-${item.id}" data-match="${(item.matchKey || item.code || item.name || '').replace(/"/g, '&quot;')}"
                          style="left: ${item.x}%; top: ${item.y}%; transform: translate(-50%, -50%);"
-                         class="hall-node absolute px-2.5 py-2 border-2 text-center text-xs sm:text-sm font-bold transition-all min-w-[78px] max-w-[112px] leading-tight ${bgCls}">
-                        <div class="${labelCls} text-[11px]">${item.code || ''}</div>
+                         class="hall-node absolute px-2 py-1.5 border text-center text-[11px] sm:text-xs font-bold transition-all min-w-[60px] max-w-[88px] leading-tight ${bgCls}">
+                        <div class="${labelCls} text-[10px]">${item.code || ''}</div>
                         <div class="truncate">${item.name || ''}</div>
                     </div>
                 `;
             }).join('');
 
             container.innerHTML = `
-                <div style="width: ${mapWidth}%; height: ${mapHeight}px;" class="relative mx-auto bg-cream rounded-2xl border border-gold/30 overflow-hidden transition-[width,height] duration-150">
+                <div style="height: ${mapHeight}px;" class="relative w-full bg-cream rounded-2xl border border-gold/30 overflow-hidden transition-[height] duration-150">
                     <div class="absolute top-3 left-1/2 -translate-x-1/2 w-3/4 py-2 bg-gold text-white text-center rounded-xl font-serif font-bold text-base sm:text-lg shadow-sm z-0">
                         ✨ 幸福主舞台 ✨
                     </div>
@@ -2818,52 +2791,24 @@
             renderHallMapEditor();
         };
 
-        window.syncHallMapSizeControls = function() {
-            const w = getSessionHallMapWidth(staffLockedSession);
+        window.syncHallMapHeightControls = function() {
             const h = getSessionHallMapHeight(staffLockedSession);
             const canvas = document.getElementById('hall-map-drag-canvas');
-
-            const wRange = document.getElementById('hall-map-width-range');
-            const wInput = document.getElementById('hall-map-width-input');
-            const wLabel = document.getElementById('hall-map-width-label');
-
             const hRange = document.getElementById('hall-map-height-range');
             const hInput = document.getElementById('hall-map-height-input');
             const hLabel = document.getElementById('hall-map-height-label');
 
-            if (canvas) {
-                canvas.style.width = `${w}%`;
-                canvas.style.height = `${h}px`;
-            }
-            if (wRange) wRange.value = String(w);
-            if (wInput) wInput.value = String(w);
-            if (wLabel) wLabel.textContent = `${w} %`;
-
+            if (canvas) canvas.style.height = `${h}px`;
             if (hRange) hRange.value = String(h);
             if (hInput) hInput.value = String(h);
             if (hLabel) hLabel.textContent = `${h} px`;
-        };
-
-        window.setHallMapWidth = function(val) {
-            const parsed = Number(val);
-            const clamped = Number.isFinite(parsed) ? Math.max(35, Math.min(100, Math.round(parsed))) : 100;
-            eventConfigs[staffLockedSession].hallMapWidth = clamped;
-            syncHallMapSizeControls();
-            if (activeSession === staffLockedSession) {
-                renderGuestHallMap();
-            }
-        };
-
-        window.stepHallMapWidth = function(delta) {
-            const current = getSessionHallMapWidth(staffLockedSession);
-            setHallMapWidth(current + delta);
         };
 
         window.setHallMapHeight = function(val) {
             const parsed = Number(val);
             const clamped = Number.isFinite(parsed) ? Math.max(260, Math.min(900, Math.round(parsed))) : 440;
             eventConfigs[staffLockedSession].hallMapHeight = clamped;
-            syncHallMapSizeControls();
+            syncHallMapHeightControls();
             if (activeSession === staffLockedSession) {
                 renderGuestHallMap();
             }
@@ -2875,7 +2820,7 @@
         };
 
         window.renderHallMapEditor = function() {
-            syncHallMapSizeControls();
+            syncHallMapHeightControls();
             const list = ensureHallMapArray(staffLockedSession);
             const nodesLayer = document.getElementById('hall-map-drag-nodes');
             const countBadge = document.getElementById('hall-map-count-badge');
@@ -2896,7 +2841,7 @@
                     return `
                         <div data-idx="${idx}"
                              style="left: ${item.x}%; top: ${item.y}%; transform: translate(-50%, -50%);"
-                             class="hall-drag-node absolute px-2 py-1.5 border-2 text-center text-xs sm:text-sm font-bold min-w-[100px] max-w-[140px] leading-tight z-30 ${bgCls} ring-4 ring-gold">
+                             class="hall-drag-node absolute px-1.5 py-1 border text-center text-[11px] sm:text-xs font-bold min-w-[78px] max-w-[110px] leading-tight z-30 ${bgCls} ring-4 ring-gold">
                             <div class="${labelCls} text-[11px] mb-0.5">${item.code || ''}</div>
                             <input type="text" id="inline-hall-name-${idx}"
                                    value="${(item.name || '').replace(/"/g, '&quot;')}"
@@ -2914,8 +2859,8 @@
                          onpointerdown="startHallNodeDrag(event, ${idx})"
                          ondblclick="startInlineEditHallNode(event, ${idx})"
                          title="拖拉移動位置，點兩下直接修改名稱"
-                         class="hall-drag-node absolute px-2.5 py-2 border-2 text-center text-xs sm:text-sm font-bold min-w-[78px] max-w-[112px] leading-tight select-none touch-none ${bgCls} ${ringCls} ${cursorCls}">
-                        <div class="${labelCls} text-[11px] pointer-events-none">${item.code || ''}</div>
+                         class="hall-drag-node absolute px-2 py-1.5 border text-center text-[11px] sm:text-xs font-bold min-w-[60px] max-w-[88px] leading-tight select-none touch-none ${bgCls} ${ringCls} ${cursorCls}">
+                        <div class="${labelCls} text-[10px] pointer-events-none">${item.code || ''}</div>
                         <div class="truncate pointer-events-none">${item.name || ''}</div>
                     </div>
                 `;
@@ -3064,7 +3009,6 @@
         };
 
         window.resetHallMapToDefault = async function() {
-            eventConfigs[staffLockedSession].hallMapWidth = 100;
             eventConfigs[staffLockedSession].hallMapHeight = 440;
             eventConfigs[staffLockedSession].hallMap = JSON.parse(JSON.stringify(defaultHallMapLayout));
             selectedHallMapIdx = -1;
