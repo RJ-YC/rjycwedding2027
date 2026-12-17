@@ -211,61 +211,13 @@
 
             <div id="seat-results-area" class="space-y-4"></div>
 
-            <!-- 宴會廳桌位相對位置圖 -->
+            <!-- 動態宴會廳桌位相對位置圖（由後台獨立自訂） -->
             <div class="pt-4 border-t border-gold/30 space-y-3">
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-2">
                     <h3 class="font-bold text-lg text-charcoal">宴會廳桌位示意圖</h3>
-                    <span class="text-xs px-2.5 py-1 rounded-full bg-roseLight text-roseDark font-bold">查到座位後自動亮起</span>
+                    <span class="text-xs px-2.5 py-1 rounded-full bg-roseLight text-roseDark font-bold shrink-0">查到座位後自動亮起</span>
                 </div>
-                <div class="bg-cream rounded-2xl p-4 border border-gold/40">
-                    <div class="w-4/5 mx-auto py-2.5 bg-gold text-white text-center rounded-xl font-serif font-bold text-lg shadow-sm mb-4">
-                        ✨ 幸福主舞台 ✨
-                    </div>
-                    <div class="grid grid-cols-3 gap-2.5 text-center">
-                        <div class="space-y-2.5">
-                            <div id="map-node-1" class="hall-node p-2.5 rounded-xl bg-ivory border-2 border-gold/40 text-sm font-bold transition-all">
-                                <div class="text-goldDark text-xs">第 1 桌</div>
-                                <div>女方主親</div>
-                            </div>
-                            <div id="map-node-3" class="hall-node p-2.5 rounded-xl bg-ivory border-2 border-gold/40 text-sm font-bold transition-all">
-                                <div class="text-goldDark text-xs">第 3 桌</div>
-                                <div>好世成雙</div>
-                            </div>
-                            <div id="map-node-5" class="hall-node p-2.5 rounded-xl bg-ivory border-2 border-gold/40 text-sm font-bold transition-all">
-                                <div class="text-goldDark text-xs">第 5 桌</div>
-                                <div>花好月圓</div>
-                            </div>
-                        </div>
-
-                        <div class="flex flex-col items-center justify-between">
-                            <div id="map-node-MAIN" class="hall-node w-full p-3 rounded-full bg-roseLight border-2 border-rose text-sm font-bold shadow-sm transition-all">
-                                <div class="text-roseDark text-xs">VIP</div>
-                                <div>新人主桌</div>
-                            </div>
-                            <div class="flex-1 w-4 bg-rose/25 my-2 rounded-full flex items-center justify-center">
-                                <span class="text-[11px] text-roseDark font-bold [writing-mode:vertical-lr] tracking-widest">幸福紅毯</span>
-                            </div>
-                            <div class="text-xs text-charcoal font-bold bg-ivory px-2.5 py-1 rounded-lg border border-gold/50">
-                                宴會廳入口
-                            </div>
-                        </div>
-
-                        <div class="space-y-2.5">
-                            <div id="map-node-2" class="hall-node p-2.5 rounded-xl bg-ivory border-2 border-gold/40 text-sm font-bold transition-all">
-                                <div class="text-goldDark text-xs">第 2 桌</div>
-                                <div>男方主親</div>
-                            </div>
-                            <div id="map-node-4" class="hall-node p-2.5 rounded-xl bg-ivory border-2 border-gold/40 text-sm font-bold transition-all">
-                                <div class="text-goldDark text-xs">第 4 桌</div>
-                                <div>浪漫滿屋</div>
-                            </div>
-                            <div id="map-node-6" class="hall-node p-2.5 rounded-xl bg-ivory border-2 border-gold/40 text-sm font-bold transition-all">
-                                <div class="text-goldDark text-xs">第 6 桌</div>
-                                <div>永浴愛河</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                <div id="dynamic-hall-map-container" class="bg-cream rounded-2xl p-4 border border-gold/40 space-y-4"></div>
             </div>
         </section>
 
@@ -788,7 +740,7 @@
                 </div>
             </div>
 
-            <!-- 後台分頁 4：多機雲端連線狀態、活動開關、婚紗裝飾照片、場地與招待設定 -->
+            <!-- 後台分頁 4：多機雲端連線狀態、活動開關、婚紗裝飾照片、場地與桌位設定 -->
             <div id="bpanel-settings" class="hidden space-y-6">
                 <div class="bg-gradient-to-br from-ivory to-sageLight/50 rounded-3xl p-6 border-2 border-sage shadow-md space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -920,10 +872,35 @@
                     </button>
                 </div>
 
-                <!-- C. 婚紗照頁面三處裝飾設定 -->
+                <!-- B2. 宴會廳桌位示意圖自訂（兩場次各自獨立） -->
+                <div class="bg-ivory rounded-3xl p-6 border-2 border-gold/60 shadow-sm space-y-4">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <div>
+                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-roseLight text-roseDark text-xs font-bold mb-1">本場獨立設定</span>
+                            <h3 class="font-serif text-2xl font-bold text-charcoal">C. 宴會廳桌位示意圖編輯（<span id="settings-hallmap-session">0304 喜宴場</span>）</h3>
+                            <p class="text-sm text-muted">可自由新增或刪除桌位格子、自訂顯示桌號與名稱，並指定位置（左側、中間／主桌區、右側）與上下順序。</p>
+                        </div>
+                        <button type="button" onclick="addHallMapItem()" class="px-4 py-2.5 rounded-xl bg-rose text-white font-bold text-sm shadow-sm flex items-center gap-1">
+                            <i data-lucide="plus" class="w-4 h-4"></i> 新增桌位格子
+                        </button>
+                    </div>
+
+                    <div id="hall-map-editor-list" class="space-y-3"></div>
+
+                    <div class="pt-2 flex flex-wrap items-center gap-3">
+                        <button type="button" onclick="saveHallMapSettings()" class="px-6 py-3 rounded-xl bg-charcoal text-white font-bold text-base shadow-sm">
+                            儲存本場桌位示意圖
+                        </button>
+                        <button type="button" onclick="resetHallMapToDefault()" class="px-4 py-3 rounded-xl bg-cream border border-gold/50 text-muted hover:text-charcoal font-bold text-sm">
+                            恢復預設 7 桌配置
+                        </button>
+                    </div>
+                </div>
+
+                <!-- D. 婚紗照頁面三處裝飾設定 -->
                 <div class="bg-ivory rounded-3xl p-6 border border-gold/40 shadow-sm space-y-5">
                     <div>
-                        <h3 class="font-serif text-2xl font-bold text-charcoal">C. 婚紗照頁面裝飾設定（融入頁面三處氛圍）</h3>
+                        <h3 class="font-serif text-2xl font-bold text-charcoal">D. 婚紗照頁面裝飾設定（融入頁面三處氛圍）</h3>
                         <p class="text-sm text-muted">將婚紗照點綴在頁面各個角落（兩場次共用），自動壓縮優化且不影響長輩閱讀清晰度。</p>
                     </div>
 
@@ -1063,7 +1040,6 @@
         import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
         import { getFirestore, collection, doc, setDoc, getDocs, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-        // 已直接內建您的專屬 Firebase 專案設定，所有手機開啟網頁即自動連線同步
         const BUILTIN_FIREBASE_CONFIG = {
             apiKey: "AIzaSyDYGxGnxM-0KelfWTkTKiUOwF0dBM-rREo",
             authDomain: "rjyc-wedding.firebaseapp.com",
@@ -1072,6 +1048,16 @@
             messagingSenderId: "172980456408",
             appId: "1:172980456408:web:01bbf57e85acb6579540ad"
         };
+
+        const defaultHallMapLayout = [
+            { id: "hm_main", side: "center", code: "VIP", name: "新人主桌", matchKey: "主", isMain: true },
+            { id: "hm_1", side: "left", code: "第 1 桌", name: "女方主親", matchKey: "1", isMain: false },
+            { id: "hm_3", side: "left", code: "第 3 桌", name: "好世成雙", matchKey: "3", isMain: false },
+            { id: "hm_5", side: "left", code: "第 5 桌", name: "花好月圓", matchKey: "5", isMain: false },
+            { id: "hm_2", side: "right", code: "第 2 桌", name: "男方主親", matchKey: "2", isMain: false },
+            { id: "hm_4", side: "right", code: "第 4 桌", name: "浪漫滿屋", matchKey: "4", isMain: false },
+            { id: "hm_6", side: "right", code: "第 6 桌", name: "永浴愛河", matchKey: "6", isMain: false }
+        ];
 
         const defaultEventConfigs = {
             "0304": {
@@ -1087,7 +1073,8 @@
                 startTime: "12:00",
                 endTime: "14:15",
                 parkingNote: "詳細交通與停車資訊將於場地確認後更新",
-                escortZones: []
+                escortZones: [],
+                hallMap: JSON.parse(JSON.stringify(defaultHallMapLayout))
             },
             "0307": {
                 code: "0307",
@@ -1102,7 +1089,8 @@
                 startTime: "12:00",
                 endTime: "14:15",
                 parkingNote: "詳細交通與停車資訊將於場地確認後更新",
-                escortZones: []
+                escortZones: [],
+                hallMap: JSON.parse(JSON.stringify(defaultHallMapLayout))
             }
         };
 
@@ -1177,6 +1165,61 @@
             }
         }
 
+        function ensureHallMapArray(sessionCode) {
+            if (!eventConfigs[sessionCode].hallMap || !Array.isArray(eventConfigs[sessionCode].hallMap)) {
+                eventConfigs[sessionCode].hallMap = JSON.parse(JSON.stringify(defaultHallMapLayout));
+            }
+            return eventConfigs[sessionCode].hallMap;
+        }
+
+        function renderGuestHallMap() {
+            const container = document.getElementById('dynamic-hall-map-container');
+            if (!container) return;
+            const list = ensureHallMapArray(activeSession);
+            const leftItems = list.filter(item => item.side === 'left');
+            const centerItems = list.filter(item => item.side === 'center');
+            const rightItems = list.filter(item => item.side === 'right');
+
+            const makeNodeHtml = (item, isCenter) => {
+                const bgCls = item.isMain
+                    ? 'bg-roseLight border-rose rounded-full shadow-sm'
+                    : 'bg-ivory border-gold/40 rounded-xl';
+                const labelCls = item.isMain ? 'text-roseDark' : 'text-goldDark';
+                return `
+                    <div id="map-node-${item.id}" data-match="${(item.matchKey || item.code || item.name || '').replace(/"/g, '&quot;')}"
+                         class="hall-node p-2.5 border-2 text-sm font-bold transition-all ${bgCls} ${isCenter ? 'w-full' : ''}">
+                        <div class="${labelCls} text-xs">${item.code || ''}</div>
+                        <div>${item.name || ''}</div>
+                    </div>
+                `;
+            };
+
+            container.innerHTML = `
+                <div class="w-4/5 mx-auto py-2.5 bg-gold text-white text-center rounded-xl font-serif font-bold text-lg shadow-sm">
+                    ✨ 幸福主舞台 ✨
+                </div>
+                <div class="grid grid-cols-3 gap-2.5 text-center">
+                    <div class="space-y-2.5">
+                        ${leftItems.map(i => makeNodeHtml(i, false)).join('') || '<div class="p-2 text-xs text-muted/60">—</div>'}
+                    </div>
+                    <div class="flex flex-col items-center justify-between gap-2">
+                        <div class="w-full space-y-2.5">
+                            ${centerItems.map(i => makeNodeHtml(i, true)).join('')}
+                        </div>
+                        <div class="flex-1 min-h-[56px] w-4 bg-rose/25 my-1 rounded-full flex items-center justify-center">
+                            <span class="text-[11px] text-roseDark font-bold [writing-mode:vertical-lr] tracking-widest">幸福紅毯</span>
+                        </div>
+                        <div class="text-xs text-charcoal font-bold bg-ivory px-2.5 py-1 rounded-lg border border-gold/50">
+                            宴會廳入口
+                        </div>
+                    </div>
+                    <div class="space-y-2.5">
+                        ${rightItems.map(i => makeNodeHtml(i, false)).join('') || '<div class="p-2 text-xs text-muted/60">—</div>'}
+                    </div>
+                </div>
+            `;
+        }
+
         async function connectFirebaseWithConfig(cfgObj) {
             if (!cfgObj || !cfgObj.apiKey || !cfgObj.projectId) return false;
             try {
@@ -1215,9 +1258,6 @@
             }
         }
 
-        // ==========================================
-        // 1. 初始化與 URL 分流 (?s=0304 / ?s=0307 & staff=1)
-        // ==========================================
         async function bootSystem() {
             const params = new URLSearchParams(window.location.search);
             const sParam = params.get('s');
@@ -1243,7 +1283,6 @@
                 setTimeout(() => openStaffPasswordModal(), 250);
             }
 
-            // 非阻塞背景連線雲端，確保頁面永不凍結
             setTimeout(() => {
                 connectFirebaseWithConfig(BUILTIN_FIREBASE_CONFIG);
             }, 100);
@@ -1271,6 +1310,12 @@
                         "0304": { ...defaultEventConfigs["0304"], ...(parsed["0304"] || {}) },
                         "0307": { ...defaultEventConfigs["0307"], ...(parsed["0307"] || {}) }
                     };
+                    if (!Array.isArray(eventConfigs["0304"].hallMap)) {
+                        eventConfigs["0304"].hallMap = JSON.parse(JSON.stringify(defaultHallMapLayout));
+                    }
+                    if (!Array.isArray(eventConfigs["0307"].hallMap)) {
+                        eventConfigs["0307"].hallMap = JSON.parse(JSON.stringify(defaultHallMapLayout));
+                    }
                 }
 
                 const decoCache = localStorage.getItem('rjyc_decorations_v5');
@@ -1353,7 +1398,18 @@
             unsubSettings = onSnapshot(cfgRef, (docSnap) => {
                 if (docSnap.exists()) {
                     const data = docSnap.data();
-                    if (data.eventConfigs) eventConfigs = data.eventConfigs;
+                    if (data.eventConfigs) {
+                        eventConfigs = {
+                            "0304": { ...defaultEventConfigs["0304"], ...(data.eventConfigs["0304"] || {}) },
+                            "0307": { ...defaultEventConfigs["0307"], ...(data.eventConfigs["0307"] || {}) }
+                        };
+                        if (!Array.isArray(eventConfigs["0304"].hallMap)) {
+                            eventConfigs["0304"].hallMap = JSON.parse(JSON.stringify(defaultHallMapLayout));
+                        }
+                        if (!Array.isArray(eventConfigs["0307"].hallMap)) {
+                            eventConfigs["0307"].hallMap = JSON.parse(JSON.stringify(defaultHallMapLayout));
+                        }
+                    }
                     if (data.pageDecorations) pageDecorations = { ...defaultDecorations, ...data.pageDecorations };
                     localStorage.setItem('rjyc_configs_v5', JSON.stringify(eventConfigs));
                     localStorage.setItem('rjyc_decorations_v5', JSON.stringify(pageDecorations));
@@ -1408,9 +1464,6 @@
             }
         }
 
-        // ==========================================
-        // 2. 賓客端畫面刷新與同名識別
-        // ==========================================
         function getDuplicateNameSet(sessionCode) {
             const counts = {};
             guestsData.filter(g => g.session === sessionCode).forEach(g => {
@@ -1448,6 +1501,7 @@
             }
 
             renderPageDecorationsUI();
+            renderGuestHallMap();
             renderSurnameQuickBar();
             handleSeatSearch();
             renderVenueAndScheduleUI();
@@ -1584,18 +1638,18 @@
                 return;
             }
 
+            const hallNodes = Array.from(document.querySelectorAll('.hall-node'));
+
             area.innerHTML = matches.map(guest => {
                 const isDupe = dupeNames.has(guest.name.trim());
-                const tStr = String(guest.table);
-                let nodeId = 'map-node-3';
-                if (tStr.includes('主')) nodeId = 'map-node-MAIN';
-                else if (tStr.includes('1')) nodeId = 'map-node-1';
-                else if (tStr.includes('2')) nodeId = 'map-node-2';
-                else if (tStr.includes('4')) nodeId = 'map-node-4';
-                else if (tStr.includes('5')) nodeId = 'map-node-5';
-                else if (tStr.includes('6')) nodeId = 'map-node-6';
-                const nodeEl = document.getElementById(nodeId);
-                if (nodeEl) nodeEl.classList.add('ring-4', 'ring-roseDark', 'bg-roseLight', 'scale-105');
+                const tStr = String(guest.table).trim();
+
+                hallNodes.forEach(node => {
+                    const mk = (node.getAttribute('data-match') || '').trim();
+                    if (mk && tStr && (tStr.includes(mk) || mk.includes(tStr))) {
+                        node.classList.add('ring-4', 'ring-roseDark', 'bg-roseLight', 'scale-105');
+                    }
+                });
 
                 const tablemates = guestsData
                     .filter(other => other.session === activeSession && other.table === guest.table && other.id !== guest.id)
@@ -1851,9 +1905,6 @@
             showToast('已複製會館地址！');
         };
 
-        // ==========================================
-        // 3. 後台登入與防呆簽到流程
-        // ==========================================
         window.handleSecretTitleTap = function() {
             secretTapCount++;
             if (secretTapTimer) clearTimeout(secretTapTimer);
@@ -1898,7 +1949,6 @@
                 updateSyncIndicator();
                 if (typeof lucide !== 'undefined') lucide.createIcons();
 
-                // 強制彈出工作人員身分簽到防呆視窗
                 openOperatorCheckInModal();
             } else {
                 showToast('密碼不正確，請重新確認');
@@ -1976,9 +2026,6 @@
             renderBackendCakeList();
         };
 
-        // ==========================================
-        // 4. 後台名單渲染（含同名亮黃燈＋鎖定盒數防誤觸）
-        // ==========================================
         window.renderBackendCakeList = function() {
             const cakeEnabled = Boolean(eventConfigs[staffLockedSession].enableCake);
             const list = guestsData.filter(g => g.session === staffLockedSession);
@@ -2098,9 +2145,6 @@
             }).join('');
         };
 
-        // ==========================================
-        // 5. 喜餅發放 / 撤銷 二次確認防呆流程
-        // ==========================================
         window.promptCakeConfirmation = function(guestId, targetStatus) {
             const guest = guestsData.find(g => g.id === guestId);
             if (!guest) return;
@@ -2234,9 +2278,6 @@
             showToast(`✔ 已完成「${name}」臨時發餅補登！`);
         };
 
-        // ==========================================
-        // 6. Excel / CSV 匯入防呆（安全合併 vs 覆蓋）
-        // ==========================================
         window.downloadGuestTemplate = function() {
             const rows = [
                 { "場次(0304/0307)": "0304", "姓名": "陳大文", "桌號": "第 3 桌", "西式喜餅": 0, "中式大餅": 0, "備註(素食/已寄送)": "", "指定招待": "" },
@@ -2313,7 +2354,6 @@
             if (mode === 'replace') {
                 guestsData = incoming;
             } else {
-                // 安全合併模式：比對同場次+同姓名+同桌號，保留原有已領取核銷紀錄
                 const merged = [...guestsData];
                 incoming.forEach(newItem => {
                     const existIdx = merged.findIndex(old =>
@@ -2402,7 +2442,7 @@
 
             for (let i = 0; i < sessionWishes.length; i++) {
                 const item = sessionWishes[i];
-                const safeName = `${item.ticketNo}_${item.name.replace(/[\\/:*?"<>|]/g, '')}.jpg`;
+                const safeName = `${item.ticketNo}_${item.name.replace(/[\/:*?"<>|]/g, '')}.jpg`;
                 if (item.photo.startsWith('data:image')) {
                     const base64Data = item.photo.split(',')[1];
                     folder.file(safeName, base64Data, { base64: true });
@@ -2444,9 +2484,6 @@
             document.getElementById('printable-memory-book').classList.add('hidden');
         };
 
-        // ==========================================
-        // 7. 清除測試資料防呆密碼確認
-        // ==========================================
         window.openClearDataModal = function() {
             document.getElementById('clear-confirm-pwd').value = '';
             document.getElementById('clear-data-confirm-modal').classList.remove('hidden');
@@ -2473,9 +2510,6 @@
             showToast(`✔ 已清空「${eventConfigs[staffLockedSession].name}」的測試祝福與抽獎紀錄！`);
         };
 
-        // ==========================================
-        // 8. 舞台大螢幕拉霸抽獎機
-        // ==========================================
         window.toggleLotteryFullscreen = function() {
             const el = document.getElementById('bpanel-lottery');
             if (!document.fullscreenElement) {
@@ -2585,12 +2619,10 @@
             }, 80);
         };
 
-        // ==========================================
-        // 9. 設定面板與裝飾管理
-        // ==========================================
         function loadSettingsEditorUI() {
             const cfg = eventConfigs[staffLockedSession];
             document.getElementById('settings-session-title').textContent = cfg.name;
+            document.getElementById('settings-hallmap-session').textContent = cfg.name;
             document.getElementById('toggle-session-lottery-feature').checked = Boolean(cfg.enableLottery);
             document.getElementById('toggle-session-cake-feature').checked = Boolean(cfg.enableCake);
 
@@ -2605,8 +2637,108 @@
 
             updateSyncIndicator();
             renderEscortZonesEditor();
+            renderHallMapEditor();
             renderDecoPhotosManager();
         }
+
+        window.renderHallMapEditor = function() {
+            const list = ensureHallMapArray(staffLockedSession);
+            const container = document.getElementById('hall-map-editor-list');
+            if (!container) return;
+
+            if (list.length === 0) {
+                container.innerHTML = `<p class="text-sm text-muted bg-cream p-3 rounded-xl border border-dashed border-gold/50">目前沒有任何桌位格子，請點右上角「+ 新增桌位格子」。</p>`;
+                return;
+            }
+
+            container.innerHTML = list.map((item, idx) => `
+                <div class="bg-cream p-3.5 rounded-2xl border border-gold/40 space-y-2.5">
+                    <div class="grid grid-cols-2 sm:grid-cols-12 gap-2 items-center">
+                        <select onchange="updateHallMapField(${idx}, 'side', this.value)"
+                                class="sm:col-span-3 px-2.5 py-2 rounded-lg bg-ivory border border-gold/40 text-sm font-bold text-charcoal">
+                            <option value="left" ${item.side === 'left' ? 'selected' : ''}>⬅️ 左側區域</option>
+                            <option value="center" ${item.side === 'center' ? 'selected' : ''}>⭐ 中間 / 主桌區</option>
+                            <option value="right" ${item.side === 'right' ? 'selected' : ''}>➡️ 右側區域</option>
+                        </select>
+                        <input type="text" value="${(item.code || '').replace(/"/g, '&quot;')}" placeholder="桌號(如: 第 1 桌)"
+                               onchange="updateHallMapField(${idx}, 'code', this.value)"
+                               class="sm:col-span-3 px-3 py-2 rounded-lg bg-ivory border border-gold/40 text-sm font-bold">
+                        <input type="text" value="${(item.name || '').replace(/"/g, '&quot;')}" placeholder="名稱(如: 男方親友)"
+                               onchange="updateHallMapField(${idx}, 'name', this.value)"
+                               class="sm:col-span-3 px-3 py-2 rounded-lg bg-ivory border border-gold/40 text-sm font-bold">
+                        <input type="text" value="${(item.matchKey || '').replace(/"/g, '&quot;')}" placeholder="搜尋亮燈字(如: 1)"
+                               onchange="updateHallMapField(${idx}, 'matchKey', this.value)"
+                               class="sm:col-span-3 px-3 py-2 rounded-lg bg-ivory border border-gold/40 text-sm" title="賓客桌號包含此文字時，該格子會自動亮起">
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-gold/20">
+                        <label class="inline-flex items-center gap-1.5 text-xs font-bold text-roseDark cursor-pointer">
+                            <input type="checkbox" ${item.isMain ? 'checked' : ''} onchange="updateHallMapField(${idx}, 'isMain', this.checked)" class="w-4 h-4 accent-rose rounded">
+                            <span>主桌圓形高亮樣式</span>
+                        </label>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="moveHallMapItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}
+                                    class="px-2.5 py-1 rounded-lg bg-ivory border border-gold/40 text-xs font-bold text-charcoal disabled:opacity-40">↑ 上移</button>
+                            <button type="button" onclick="moveHallMapItem(${idx}, 1)" ${idx === list.length - 1 ? 'disabled' : ''}
+                                    class="px-2.5 py-1 rounded-lg bg-ivory border border-gold/40 text-xs font-bold text-charcoal disabled:opacity-40">↓ 下移</button>
+                            <button type="button" onclick="removeHallMapItem(${idx})"
+                                    class="px-2.5 py-1 rounded-lg bg-roseLight/70 border border-rose text-xs font-bold text-roseDark hover:bg-rose hover:text-white">刪除</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        window.addHallMapItem = function() {
+            const list = ensureHallMapArray(staffLockedSession);
+            const num = list.length + 1;
+            list.push({
+                id: `hm_${staffLockedSession}_${Date.now()}`,
+                side: 'left',
+                code: `第 ${num} 桌`,
+                name: '新桌位',
+                matchKey: String(num),
+                isMain: false
+            });
+            renderHallMapEditor();
+        };
+
+        window.updateHallMapField = function(idx, key, val) {
+            const list = ensureHallMapArray(staffLockedSession);
+            if (!list[idx]) return;
+            list[idx][key] = val;
+        };
+
+        window.moveHallMapItem = function(idx, dir) {
+            const list = ensureHallMapArray(staffLockedSession);
+            const target = idx + dir;
+            if (target < 0 || target >= list.length) return;
+            const tmp = list[idx];
+            list[idx] = list[target];
+            list[target] = tmp;
+            renderHallMapEditor();
+        };
+
+        window.removeHallMapItem = function(idx) {
+            const list = ensureHallMapArray(staffLockedSession);
+            list.splice(idx, 1);
+            renderHallMapEditor();
+        };
+
+        window.saveHallMapSettings = async function() {
+            saveConfigsLocal();
+            renderGuestHallMap();
+            await pushSettingsToCloud();
+            showToast(`✔ 已儲存「${eventConfigs[staffLockedSession].name}」桌位示意圖！`);
+        };
+
+        window.resetHallMapToDefault = async function() {
+            eventConfigs[staffLockedSession].hallMap = JSON.parse(JSON.stringify(defaultHallMapLayout));
+            saveConfigsLocal();
+            renderHallMapEditor();
+            renderGuestHallMap();
+            await pushSettingsToCloud();
+            showToast('已恢復預設 7 桌配置');
+        };
 
         window.toggleLotteryFeatureForSession = async function() {
             const checked = document.getElementById('toggle-session-lottery-feature').checked;
