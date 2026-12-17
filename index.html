@@ -73,6 +73,12 @@
         .slot-active {
             animation: slotSpin 0.2s infinite;
         }
+        .hall-grid-bg {
+            background-image:
+                linear-gradient(to right, rgba(200, 169, 126, 0.24) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(200, 169, 126, 0.24) 1px, transparent 1px);
+            background-size: 5% 5%;
+        }
         #bpanel-lottery:fullscreen {
             background-color: #FDFBF7;
             padding: 2rem;
@@ -872,20 +878,55 @@
                     </button>
                 </div>
 
-                <!-- B2. 宴會廳桌位示意圖自訂（兩場次各自獨立） -->
+                <!-- B2. 宴會廳桌位示意圖拖拉編輯（兩場次各自獨立） -->
                 <div class="bg-ivory rounded-3xl p-6 border-2 border-gold/60 shadow-sm space-y-4">
                     <div class="flex items-center justify-between flex-wrap gap-2">
                         <div>
                             <span class="inline-block px-2.5 py-0.5 rounded-full bg-roseLight text-roseDark text-xs font-bold mb-1">本場獨立設定</span>
                             <h3 class="font-serif text-2xl font-bold text-charcoal">C. 宴會廳桌位示意圖編輯（<span id="settings-hallmap-session">0304 喜宴場</span>）</h3>
-                            <p class="text-sm text-muted">可自由新增或刪除桌位格子、自訂顯示桌號與名稱，並指定位置（左側、中間／主桌區、右側）與上下順序。</p>
+                            <p class="text-sm text-muted">點擊「新增桌位」後，可直接在下方示意圖畫布中<strong>拖拉調整位置</strong>（支援電腦滑鼠與手機觸控），點選任一桌可編輯名稱或刪除。</p>
                         </div>
-                        <button type="button" onclick="addHallMapItem()" class="px-4 py-2.5 rounded-xl bg-rose text-white font-bold text-sm shadow-sm flex items-center gap-1">
-                            <i data-lucide="plus" class="w-4 h-4"></i> 新增桌位格子
-                        </button>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <button type="button" onclick="addHallMapItem()" class="px-4 py-2.5 rounded-xl bg-rose text-white font-bold text-sm shadow-sm flex items-center gap-1 hover:opacity-95">
+                                <i data-lucide="plus" class="w-4 h-4"></i> 新增桌位
+                            </button>
+                            <button type="button" onclick="toggleHallMapGridSnap()" id="hall-map-grid-btn" class="px-3.5 py-2.5 rounded-xl bg-ivory border border-gold/60 text-goldDark font-bold text-sm flex items-center gap-1">
+                                <i data-lucide="grid-3x3" class="w-4 h-4"></i> <span>格線吸附：開</span>
+                            </button>
+                            <button type="button" onclick="toggleHallMapDragLock()" id="hall-map-lock-btn" class="px-3.5 py-2.5 rounded-xl bg-sageLight border border-sage text-sageDark font-bold text-sm flex items-center gap-1">
+                                <i data-lucide="unlock" class="w-4 h-4"></i> <span>拖拉中</span>
+                            </button>
+                        </div>
                     </div>
 
-                    <div id="hall-map-editor-list" class="space-y-3"></div>
+                    <!-- 可拖拉視覺化畫布 -->
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-xs text-muted px-1 flex-wrap gap-1">
+                            <span>💡 提示：拖拉移動位置；<strong>點兩下桌位</strong>可直接修改名稱（或於下方編輯），完成後記得按儲存</span>
+                            <span id="hall-map-count-badge" class="font-bold text-goldDark">共 0 桌</span>
+                        </div>
+                        <div id="hall-map-drag-canvas" class="relative w-full h-[420px] sm:h-[460px] bg-cream hall-grid-bg rounded-2xl border-2 border-dashed border-gold/60 overflow-hidden select-none touch-none shadow-inner">
+                            <!-- 舞台固定參考標示 -->
+                            <div class="absolute top-3 left-1/2 -translate-x-1/2 w-3/5 py-2 bg-gold text-white text-center rounded-xl font-serif font-bold text-sm sm:text-base shadow-sm pointer-events-none z-0">
+                                ✨ 幸福主舞台 ✨
+                            </div>
+                            <!-- 紅毯參考線 -->
+                            <div class="absolute top-14 bottom-12 left-1/2 -translate-x-1/2 w-5 bg-rose/20 rounded-full flex items-center justify-center pointer-events-none z-0">
+                                <span class="text-[10px] text-roseDark font-bold [writing-mode:vertical-lr] tracking-widest opacity-80">幸福紅毯</span>
+                            </div>
+                            <!-- 入口參考標示 -->
+                            <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 text-xs text-charcoal font-bold bg-ivory/90 px-3 py-1 rounded-lg border border-gold/50 pointer-events-none z-0">
+                                宴會廳入口
+                            </div>
+                            <!-- 動態桌位節點由 JS 渲染 -->
+                            <div id="hall-map-drag-nodes" class="absolute inset-0 z-10"></div>
+                        </div>
+                    </div>
+
+                    <!-- 目前選中桌位的屬性編輯面板 -->
+                    <div id="hall-map-selected-panel" class="bg-cream rounded-2xl p-4 border border-gold/50 space-y-3">
+                        <p class="text-sm text-muted text-center">👆 點選上方畫布中的任一桌位，即可在此修改桌號、名稱、亮燈關鍵字或刪除。</p>
+                    </div>
 
                     <div class="pt-2 flex flex-wrap items-center gap-3">
                         <button type="button" onclick="saveHallMapSettings()" class="px-6 py-3 rounded-xl bg-charcoal text-white font-bold text-base shadow-sm">
@@ -1050,13 +1091,13 @@
         };
 
         const defaultHallMapLayout = [
-            { id: "hm_main", side: "center", code: "VIP", name: "新人主桌", matchKey: "主", isMain: true },
-            { id: "hm_1", side: "left", code: "第 1 桌", name: "女方主親", matchKey: "1", isMain: false },
-            { id: "hm_3", side: "left", code: "第 3 桌", name: "好世成雙", matchKey: "3", isMain: false },
-            { id: "hm_5", side: "left", code: "第 5 桌", name: "花好月圓", matchKey: "5", isMain: false },
-            { id: "hm_2", side: "right", code: "第 2 桌", name: "男方主親", matchKey: "2", isMain: false },
-            { id: "hm_4", side: "right", code: "第 4 桌", name: "浪漫滿屋", matchKey: "4", isMain: false },
-            { id: "hm_6", side: "right", code: "第 6 桌", name: "永浴愛河", matchKey: "6", isMain: false }
+            { id: "hm_main", side: "center", x: 50, y: 27, code: "VIP", name: "新人主桌", matchKey: "主", isMain: true },
+            { id: "hm_1", side: "left", x: 20, y: 40, code: "第 1 桌", name: "女方主親", matchKey: "1", isMain: false },
+            { id: "hm_3", side: "left", x: 20, y: 60, code: "第 3 桌", name: "好世成雙", matchKey: "3", isMain: false },
+            { id: "hm_5", side: "left", x: 20, y: 80, code: "第 5 桌", name: "花好月圓", matchKey: "5", isMain: false },
+            { id: "hm_2", side: "right", x: 80, y: 40, code: "第 2 桌", name: "男方主親", matchKey: "2", isMain: false },
+            { id: "hm_4", side: "right", x: 80, y: 60, code: "第 4 桌", name: "浪漫滿屋", matchKey: "4", isMain: false },
+            { id: "hm_6", side: "right", x: 80, y: 80, code: "第 6 桌", name: "永浴愛河", matchKey: "6", isMain: false }
         ];
 
         const defaultEventConfigs = {
@@ -1169,52 +1210,62 @@
             if (!eventConfigs[sessionCode].hallMap || !Array.isArray(eventConfigs[sessionCode].hallMap)) {
                 eventConfigs[sessionCode].hallMap = JSON.parse(JSON.stringify(defaultHallMapLayout));
             }
-            return eventConfigs[sessionCode].hallMap;
+            const list = eventConfigs[sessionCode].hallMap;
+            // 自動補齊舊資料可能缺少的 x / y 百分比座標
+            let lIdx = 0, cIdx = 0, rIdx = 0;
+            list.forEach(item => {
+                if (typeof item.x !== 'number' || typeof item.y !== 'number') {
+                    if (item.side === 'center') {
+                        item.x = 50;
+                        item.y = Math.min(82, 27 + cIdx * 18);
+                        cIdx++;
+                    } else if (item.side === 'right') {
+                        item.x = 80;
+                        item.y = Math.min(84, 40 + rIdx * 20);
+                        rIdx++;
+                    } else {
+                        item.x = 20;
+                        item.y = Math.min(84, 40 + lIdx * 20);
+                        lIdx++;
+                    }
+                }
+            });
+            return list;
         }
 
         function renderGuestHallMap() {
             const container = document.getElementById('dynamic-hall-map-container');
             if (!container) return;
             const list = ensureHallMapArray(activeSession);
-            const leftItems = list.filter(item => item.side === 'left');
-            const centerItems = list.filter(item => item.side === 'center');
-            const rightItems = list.filter(item => item.side === 'right');
 
-            const makeNodeHtml = (item, isCenter) => {
+            const nodesHtml = list.map(item => {
                 const bgCls = item.isMain
                     ? 'bg-roseLight border-rose rounded-full shadow-sm'
-                    : 'bg-ivory border-gold/40 rounded-xl';
+                    : 'bg-ivory border-gold/40 rounded-xl shadow-sm';
                 const labelCls = item.isMain ? 'text-roseDark' : 'text-goldDark';
                 return `
                     <div id="map-node-${item.id}" data-match="${(item.matchKey || item.code || item.name || '').replace(/"/g, '&quot;')}"
-                         class="hall-node p-2.5 border-2 text-sm font-bold transition-all ${bgCls} ${isCenter ? 'w-full' : ''}">
-                        <div class="${labelCls} text-xs">${item.code || ''}</div>
-                        <div>${item.name || ''}</div>
+                         style="left: ${item.x}%; top: ${item.y}%; transform: translate(-50%, -50%);"
+                         class="hall-node absolute px-2.5 py-2 border-2 text-center text-xs sm:text-sm font-bold transition-all min-w-[76px] max-w-[110px] leading-tight ${bgCls}">
+                        <div class="${labelCls} text-[11px]">${item.code || ''}</div>
+                        <div class="truncate">${item.name || ''}</div>
                     </div>
                 `;
-            };
+            }).join('');
 
             container.innerHTML = `
-                <div class="w-4/5 mx-auto py-2.5 bg-gold text-white text-center rounded-xl font-serif font-bold text-lg shadow-sm">
-                    ✨ 幸福主舞台 ✨
-                </div>
-                <div class="grid grid-cols-3 gap-2.5 text-center">
-                    <div class="space-y-2.5">
-                        ${leftItems.map(i => makeNodeHtml(i, false)).join('') || '<div class="p-2 text-xs text-muted/60">—</div>'}
+                <div class="relative w-full h-[380px] sm:h-[420px] bg-cream rounded-2xl border border-gold/30 overflow-hidden">
+                    <div class="absolute top-3 left-1/2 -translate-x-1/2 w-3/4 py-2 bg-gold text-white text-center rounded-xl font-serif font-bold text-base sm:text-lg shadow-sm z-0">
+                        ✨ 幸福主舞台 ✨
                     </div>
-                    <div class="flex flex-col items-center justify-between gap-2">
-                        <div class="w-full space-y-2.5">
-                            ${centerItems.map(i => makeNodeHtml(i, true)).join('')}
-                        </div>
-                        <div class="flex-1 min-h-[56px] w-4 bg-rose/25 my-1 rounded-full flex items-center justify-center">
-                            <span class="text-[11px] text-roseDark font-bold [writing-mode:vertical-lr] tracking-widest">幸福紅毯</span>
-                        </div>
-                        <div class="text-xs text-charcoal font-bold bg-ivory px-2.5 py-1 rounded-lg border border-gold/50">
-                            宴會廳入口
-                        </div>
+                    <div class="absolute top-14 bottom-12 left-1/2 -translate-x-1/2 w-4 bg-rose/25 rounded-full flex items-center justify-center z-0">
+                        <span class="text-[11px] text-roseDark font-bold [writing-mode:vertical-lr] tracking-widest">幸福紅毯</span>
                     </div>
-                    <div class="space-y-2.5">
-                        ${rightItems.map(i => makeNodeHtml(i, false)).join('') || '<div class="p-2 text-xs text-muted/60">—</div>'}
+                    <div class="absolute bottom-2.5 left-1/2 -translate-x-1/2 text-xs text-charcoal font-bold bg-ivory px-2.5 py-1 rounded-lg border border-gold/50 z-0">
+                        宴會廳入口
+                    </div>
+                    <div class="absolute inset-0 z-10">
+                        ${nodesHtml}
                     </div>
                 </div>
             `;
@@ -2641,86 +2692,253 @@
             renderDecoPhotosManager();
         }
 
+        let selectedHallMapIdx = -1;
+        let isHallMapDragLocked = false;
+        let isHallMapGridSnap = true;
+        let editingHallMapIdx = -1;
+        let draggingHallIdx = -1;
+
+        window.toggleHallMapGridSnap = function() {
+            isHallMapGridSnap = !isHallMapGridSnap;
+            const btn = document.getElementById('hall-map-grid-btn');
+            const canvas = document.getElementById('hall-map-drag-canvas');
+            if (canvas) {
+                canvas.classList.toggle('hall-grid-bg', isHallMapGridSnap);
+            }
+            if (btn) {
+                if (isHallMapGridSnap) {
+                    btn.className = "px-3.5 py-2.5 rounded-xl bg-ivory border border-gold/60 text-goldDark font-bold text-sm flex items-center gap-1";
+                    btn.innerHTML = `<i data-lucide="grid-3x3" class="w-4 h-4"></i> <span>格線吸附：開</span>`;
+                    showToast('已開啟對齊輔助格線與 5% 吸附');
+                } else {
+                    btn.className = "px-3.5 py-2.5 rounded-xl bg-cream border border-gold/40 text-muted font-bold text-sm flex items-center gap-1";
+                    btn.innerHTML = `<i data-lucide="grid-3x3" class="w-4 h-4"></i> <span>格線吸附：關</span>`;
+                    showToast('已關閉格線，改為自由拖拉');
+                }
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        };
+
+        window.toggleHallMapDragLock = function() {
+            isHallMapDragLocked = !isHallMapDragLocked;
+            if (isHallMapDragLocked) editingHallMapIdx = -1;
+            const btn = document.getElementById('hall-map-lock-btn');
+            if (!btn) return;
+            if (isHallMapDragLocked) {
+                btn.className = "px-3.5 py-2.5 rounded-xl bg-cream border border-gold/60 text-muted font-bold text-sm flex items-center gap-1";
+                btn.innerHTML = `<i data-lucide="lock" class="w-4 h-4"></i> <span>已鎖定</span>`;
+                showToast('已鎖定桌位畫布（避免誤觸移位）');
+            } else {
+                btn.className = "px-3.5 py-2.5 rounded-xl bg-sageLight border border-sage text-sageDark font-bold text-sm flex items-center gap-1";
+                btn.innerHTML = `<i data-lucide="unlock" class="w-4 h-4"></i> <span>拖拉中</span>`;
+                showToast('已解鎖！可直接拖拉調整桌位');
+            }
+            renderHallMapEditor();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        };
+
+        window.startInlineEditHallNode = function(e, idx) {
+            e.stopPropagation();
+            selectedHallMapIdx = idx;
+            editingHallMapIdx = idx;
+            renderHallMapEditor();
+            setTimeout(() => {
+                const inp = document.getElementById(`inline-hall-name-${idx}`);
+                if (inp) {
+                    inp.focus();
+                    inp.select();
+                }
+            }, 30);
+        };
+
+        window.commitInlineEditHallNode = function(idx) {
+            const list = ensureHallMapArray(staffLockedSession);
+            const inp = document.getElementById(`inline-hall-name-${idx}`);
+            if (inp && list[idx]) {
+                list[idx].name = inp.value.trim();
+            }
+            editingHallMapIdx = -1;
+            renderHallMapEditor();
+        };
+
         window.renderHallMapEditor = function() {
             const list = ensureHallMapArray(staffLockedSession);
-            const container = document.getElementById('hall-map-editor-list');
-            if (!container) return;
+            const nodesLayer = document.getElementById('hall-map-drag-nodes');
+            const countBadge = document.getElementById('hall-map-count-badge');
+            if (countBadge) countBadge.textContent = `共 ${list.length} 桌`;
+            if (!nodesLayer) return;
 
-            if (list.length === 0) {
-                container.innerHTML = `<p class="text-sm text-muted bg-cream p-3 rounded-xl border border-dashed border-gold/50">目前沒有任何桌位格子，請點右上角「+ 新增桌位格子」。</p>`;
+            nodesLayer.innerHTML = list.map((item, idx) => {
+                const isSelected = idx === selectedHallMapIdx;
+                const isEditing = idx === editingHallMapIdx;
+                const bgCls = item.isMain
+                    ? 'bg-roseLight border-rose rounded-full shadow-md'
+                    : 'bg-ivory border-gold/60 rounded-xl shadow-md';
+                const ringCls = isSelected ? 'ring-4 ring-charcoal/80 z-20 scale-105' : 'z-10';
+                const cursorCls = isEditing ? 'cursor-text' : (isHallMapDragLocked ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing');
+                const labelCls = item.isMain ? 'text-roseDark' : 'text-goldDark';
+
+                if (isEditing) {
+                    return `
+                        <div data-idx="${idx}"
+                             style="left: ${item.x}%; top: ${item.y}%; transform: translate(-50%, -50%);"
+                             class="hall-drag-node absolute px-2 py-1.5 border-2 text-center text-xs sm:text-sm font-bold min-w-[100px] max-w-[140px] leading-tight z-30 ${bgCls} ring-4 ring-gold">
+                            <div class="${labelCls} text-[11px] mb-0.5">${item.code || ''}</div>
+                            <input type="text" id="inline-hall-name-${idx}"
+                                   value="${(item.name || '').replace(/"/g, '&quot;')}"
+                                   onblur="commitInlineEditHallNode(${idx})"
+                                   onkeydown="if(event.key==='Enter'){this.blur();}else if(event.key==='Escape'){editingHallMapIdx=-1;renderHallMapEditor();}"
+                                   onpointerdown="event.stopPropagation()"
+                                   class="w-full px-1.5 py-0.5 text-center text-xs font-bold rounded bg-white border border-gold text-charcoal focus:outline-none">
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div data-idx="${idx}"
+                         style="left: ${item.x}%; top: ${item.y}%; transform: translate(-50%, -50%);"
+                         onpointerdown="startHallNodeDrag(event, ${idx})"
+                         ondblclick="startInlineEditHallNode(event, ${idx})"
+                         title="拖拉移動位置，點兩下直接修改名稱"
+                         class="hall-drag-node absolute px-2.5 py-2 border-2 text-center text-xs sm:text-sm font-bold min-w-[78px] max-w-[112px] leading-tight select-none touch-none ${bgCls} ${ringCls} ${cursorCls}">
+                        <div class="${labelCls} text-[11px] pointer-events-none">${item.code || ''}</div>
+                        <div class="truncate pointer-events-none">${item.name || ''}</div>
+                    </div>
+                `;
+            }).join('');
+
+            renderSelectedHallNodePanel();
+        };
+
+        window.startHallNodeDrag = function(e, idx) {
+            if (editingHallMapIdx === idx) return;
+            selectedHallMapIdx = idx;
+            const list = ensureHallMapArray(staffLockedSession);
+            if (!list[idx]) return;
+
+            // 先更新選中框與屬性面板
+            document.querySelectorAll('.hall-drag-node').forEach(el => {
+                el.classList.toggle('ring-4', Number(el.dataset.idx) === idx);
+                el.classList.toggle('ring-charcoal/80', Number(el.dataset.idx) === idx);
+                el.classList.toggle('z-20', Number(el.dataset.idx) === idx);
+                el.classList.toggle('scale-105', Number(el.dataset.idx) === idx);
+            });
+            renderSelectedHallNodePanel();
+
+            if (isHallMapDragLocked) return;
+            e.preventDefault();
+            draggingHallIdx = idx;
+
+            const canvas = document.getElementById('hall-map-drag-canvas');
+            const nodeEl = e.currentTarget;
+            if (!canvas) return;
+            nodeEl.setPointerCapture(e.pointerId);
+
+            const moveHandler = (ev) => {
+                if (draggingHallIdx === -1) return;
+                const rect = canvas.getBoundingClientRect();
+                let xPct = ((ev.clientX - rect.left) / rect.width) * 100;
+                let yPct = ((ev.clientY - rect.top) / rect.height) * 100;
+                if (isHallMapGridSnap) {
+                    xPct = Math.round(xPct / 5) * 5;
+                    yPct = Math.round(yPct / 5) * 5;
+                }
+                xPct = Math.max(10, Math.min(90, xPct));
+                yPct = Math.max(15, Math.min(85, yPct));
+
+                list[draggingHallIdx].x = Math.round(xPct * 10) / 10;
+                list[draggingHallIdx].y = Math.round(yPct * 10) / 10;
+                nodeEl.style.left = list[draggingHallIdx].x + '%';
+                nodeEl.style.top = list[draggingHallIdx].y + '%';
+            };
+
+            const upHandler = (ev) => {
+                draggingHallIdx = -1;
+                nodeEl.releasePointerCapture(ev.pointerId);
+                nodeEl.removeEventListener('pointermove', moveHandler);
+                nodeEl.removeEventListener('pointerup', upHandler);
+                nodeEl.removeEventListener('pointercancel', upHandler);
+            };
+
+            nodeEl.addEventListener('pointermove', moveHandler);
+            nodeEl.addEventListener('pointerup', upHandler);
+            nodeEl.addEventListener('pointercancel', upHandler);
+        };
+
+        function renderSelectedHallNodePanel() {
+            const panel = document.getElementById('hall-map-selected-panel');
+            if (!panel) return;
+            const list = ensureHallMapArray(staffLockedSession);
+            const item = list[selectedHallMapIdx];
+            if (!item) {
+                panel.innerHTML = `<p class="text-sm text-muted text-center">👆 點選上方畫布中的任一桌位，即可在此修改桌號、名稱、亮燈關鍵字或刪除。</p>`;
                 return;
             }
-
-            container.innerHTML = list.map((item, idx) => `
-                <div class="bg-cream p-3.5 rounded-2xl border border-gold/40 space-y-2.5">
-                    <div class="grid grid-cols-2 sm:grid-cols-12 gap-2 items-center">
-                        <select onchange="updateHallMapField(${idx}, 'side', this.value)"
-                                class="sm:col-span-3 px-2.5 py-2 rounded-lg bg-ivory border border-gold/40 text-sm font-bold text-charcoal">
-                            <option value="left" ${item.side === 'left' ? 'selected' : ''}>⬅️ 左側區域</option>
-                            <option value="center" ${item.side === 'center' ? 'selected' : ''}>⭐ 中間 / 主桌區</option>
-                            <option value="right" ${item.side === 'right' ? 'selected' : ''}>➡️ 右側區域</option>
-                        </select>
-                        <input type="text" value="${(item.code || '').replace(/"/g, '&quot;')}" placeholder="桌號(如: 第 1 桌)"
-                               onchange="updateHallMapField(${idx}, 'code', this.value)"
-                               class="sm:col-span-3 px-3 py-2 rounded-lg bg-ivory border border-gold/40 text-sm font-bold">
-                        <input type="text" value="${(item.name || '').replace(/"/g, '&quot;')}" placeholder="名稱(如: 男方親友)"
-                               onchange="updateHallMapField(${idx}, 'name', this.value)"
-                               class="sm:col-span-3 px-3 py-2 rounded-lg bg-ivory border border-gold/40 text-sm font-bold">
-                        <input type="text" value="${(item.matchKey || '').replace(/"/g, '&quot;')}" placeholder="搜尋亮燈字(如: 1)"
-                               onchange="updateHallMapField(${idx}, 'matchKey', this.value)"
-                               class="sm:col-span-3 px-3 py-2 rounded-lg bg-ivory border border-gold/40 text-sm" title="賓客桌號包含此文字時，該格子會自動亮起">
+            panel.innerHTML = `
+                <div class="flex items-center justify-between gap-2 pb-1 border-b border-gold/25">
+                    <span class="text-xs font-bold text-goldDark">目前編輯：${item.code || ''} ${item.name || ''}</span>
+                    <button type="button" onclick="removeHallMapItem(${selectedHallMapIdx})"
+                            class="px-3 py-1 rounded-lg bg-roseLight border border-rose text-xs font-bold text-roseDark hover:bg-rose hover:text-white transition-all">
+                        刪除此桌
+                    </button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-bold text-muted mb-1">桌號</label>
+                        <input type="text" value="${(item.code || '').replace(/"/g, '&quot;')}" placeholder="如：第 1 桌"
+                               oninput="updateHallMapField(${selectedHallMapIdx}, 'code', this.value)"
+                               class="w-full px-3 py-2 rounded-lg bg-ivory border border-gold/40 text-sm font-bold">
                     </div>
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-gold/20">
-                        <label class="inline-flex items-center gap-1.5 text-xs font-bold text-roseDark cursor-pointer">
-                            <input type="checkbox" ${item.isMain ? 'checked' : ''} onchange="updateHallMapField(${idx}, 'isMain', this.checked)" class="w-4 h-4 accent-rose rounded">
-                            <span>主桌圓形高亮樣式</span>
-                        </label>
-                        <div class="flex items-center gap-1.5">
-                            <button type="button" onclick="moveHallMapItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}
-                                    class="px-2.5 py-1 rounded-lg bg-ivory border border-gold/40 text-xs font-bold text-charcoal disabled:opacity-40">↑ 上移</button>
-                            <button type="button" onclick="moveHallMapItem(${idx}, 1)" ${idx === list.length - 1 ? 'disabled' : ''}
-                                    class="px-2.5 py-1 rounded-lg bg-ivory border border-gold/40 text-xs font-bold text-charcoal disabled:opacity-40">↓ 下移</button>
-                            <button type="button" onclick="removeHallMapItem(${idx})"
-                                    class="px-2.5 py-1 rounded-lg bg-roseLight/70 border border-rose text-xs font-bold text-roseDark hover:bg-rose hover:text-white">刪除</button>
-                        </div>
+                    <div>
+                        <label class="block text-xs font-bold text-muted mb-1">顯示名稱</label>
+                        <input type="text" value="${(item.name || '').replace(/"/g, '&quot;')}" placeholder="如：男方親友"
+                               oninput="updateHallMapField(${selectedHallMapIdx}, 'name', this.value)"
+                               class="w-full px-3 py-2 rounded-lg bg-ivory border border-gold/40 text-sm font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-muted mb-1">搜尋亮燈字</label>
+                        <input type="text" value="${(item.matchKey || '').replace(/"/g, '&quot;')}" placeholder="如：1 或 主"
+                               oninput="updateHallMapField(${selectedHallMapIdx}, 'matchKey', this.value)"
+                               class="w-full px-3 py-2 rounded-lg bg-ivory border border-gold/40 text-sm">
                     </div>
                 </div>
-            `).join('');
-        };
+                <label class="inline-flex items-center gap-2 text-xs font-bold text-roseDark cursor-pointer pt-1">
+                    <input type="checkbox" ${item.isMain ? 'checked' : ''} onchange="updateHallMapField(${selectedHallMapIdx}, 'isMain', this.checked)" class="w-4 h-4 accent-rose rounded">
+                    <span>主桌圓形高亮樣式</span>
+                </label>
+            `;
+        }
 
         window.addHallMapItem = function() {
             const list = ensureHallMapArray(staffLockedSession);
             const num = list.length + 1;
+            const offset = ((list.length % 5) - 2) * 5;
             list.push({
                 id: `hm_${staffLockedSession}_${Date.now()}`,
-                side: 'left',
+                side: 'center',
+                x: Math.max(15, Math.min(85, 50 + offset)),
+                y: Math.max(25, Math.min(80, 52 + offset)),
                 code: `第 ${num} 桌`,
                 name: '新桌位',
                 matchKey: String(num),
                 isMain: false
             });
+            selectedHallMapIdx = list.length - 1;
             renderHallMapEditor();
+            showToast(`已新增「第 ${num} 桌」，請在畫布中拖拉至理想位置！`);
         };
 
         window.updateHallMapField = function(idx, key, val) {
             const list = ensureHallMapArray(staffLockedSession);
             if (!list[idx]) return;
             list[idx][key] = val;
-        };
-
-        window.moveHallMapItem = function(idx, dir) {
-            const list = ensureHallMapArray(staffLockedSession);
-            const target = idx + dir;
-            if (target < 0 || target >= list.length) return;
-            const tmp = list[idx];
-            list[idx] = list[target];
-            list[target] = tmp;
             renderHallMapEditor();
         };
 
         window.removeHallMapItem = function(idx) {
             const list = ensureHallMapArray(staffLockedSession);
             list.splice(idx, 1);
+            selectedHallMapIdx = -1;
             renderHallMapEditor();
         };
 
@@ -2733,6 +2951,7 @@
 
         window.resetHallMapToDefault = async function() {
             eventConfigs[staffLockedSession].hallMap = JSON.parse(JSON.stringify(defaultHallMapLayout));
+            selectedHallMapIdx = -1;
             saveConfigsLocal();
             renderHallMapEditor();
             renderGuestHallMap();
