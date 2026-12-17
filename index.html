@@ -1246,7 +1246,7 @@
                 return `
                     <div id="map-node-${item.id}" data-match="${(item.matchKey || item.code || item.name || '').replace(/"/g, '&quot;')}"
                          style="left: ${item.x}%; top: ${item.y}%; transform: translate(-50%, -50%);"
-                         class="hall-node absolute px-2.5 py-2 border-2 text-center text-xs sm:text-sm font-bold transition-all min-w-[76px] max-w-[110px] leading-tight ${bgCls}">
+                         class="hall-node absolute px-2.5 py-2 border-2 text-center text-xs sm:text-sm font-bold transition-all min-w-[78px] max-w-[112px] leading-tight ${bgCls}">
                         <div class="${labelCls} text-[11px]">${item.code || ''}</div>
                         <div class="truncate">${item.name || ''}</div>
                     </div>
@@ -1254,7 +1254,7 @@
             }).join('');
 
             container.innerHTML = `
-                <div class="relative w-full h-[380px] sm:h-[420px] bg-cream rounded-2xl border border-gold/30 overflow-hidden">
+                <div class="relative w-full h-[420px] sm:h-[460px] bg-cream rounded-2xl border border-gold/30 overflow-hidden">
                     <div class="absolute top-3 left-1/2 -translate-x-1/2 w-3/4 py-2 bg-gold text-white text-center rounded-xl font-serif font-bold text-base sm:text-lg shadow-sm z-0">
                         ✨ 幸福主舞台 ✨
                     </div>
